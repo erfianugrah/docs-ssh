@@ -137,6 +137,51 @@ describe("discoverFromDokuWiki", () => {
     expect(urls).toEqual(["https://wiki.example.com/about"]);
   });
 
+  it("throws when the index fetch fails instead of returning 0 URLs", async () => {
+    // Regression (docs-ssh#56, build #304): wiki.freshtomato.org stalled
+    // past the per-attempt timeout and discovery silently returned [],
+    // which the docs gate read as "source missing" and the fetch log as
+    // "upstream format may have changed". A failed index must be loud.
+    mockWiki({}); // every URL 404s
+    await expect(discoverFromDokuWiki(INDEX, PREFIX)).rejects.toThrow(/0 pages.*failed/);
+  });
+
+  it("throws when every namespace fetch fails and no pages were found", async () => {
+    mockWiki({
+      [INDEX]: `
+        <a href="/start?idx=docs">docs</a>
+        <a href="/start?idx=broken">broken</a>
+      `,
+      // both idx pages 404; index itself has no direct page links
+    });
+    await expect(discoverFromDokuWiki(INDEX, PREFIX)).rejects.toThrow(/0 pages.*failed/);
+  });
+
+  it("retries a stalled body read on the index page", async () => {
+    // The body read must sit INSIDE the retry loop: headers arrive, the
+    // body stalls, undici rejects with "terminated" - one retry recovers.
+    const mockFetch = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        text: async () => {
+          throw new TypeError("terminated");
+        },
+        headers: new Headers(),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        text: async () => `<a href="/about">About</a>`,
+        headers: new Headers(),
+      });
+    vi.stubGlobal("fetch", mockFetch);
+    const urls = await discoverFromDokuWiki(INDEX, PREFIX);
+    expect(urls).toEqual(["https://wiki.example.com/about"]);
+    expect(mockFetch).toHaveBeenCalledTimes(2);
+  });
+
   it("tolerates fetch failures on idx pages", async () => {
     mockWiki({
       [INDEX]: `

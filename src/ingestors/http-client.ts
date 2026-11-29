@@ -7,8 +7,9 @@
  *
  * Exports:
  *   - fetchWithRetry - retry-with-backoff fetch honouring Retry-After
- *   - fetchBufferWithRetry - same, but with the body read INSIDE the retry
- *     loop (for bulk downloads: tarballs, specs, llms-full, archives)
+ *   - fetchBufferWithRetry / fetchTextWithRetry - same, but with the body
+ *     read INSIDE the retry loop (bulk downloads: tarballs, specs,
+ *     llms-full, archives; text: discovery pages whose body can stall)
  *   - parseRetryAfter — RFC 7231 §7.1.3 parser (seconds or HTTP-date)
  *   - RetryableHttpError — thrown for retryable 5xx/413/429 statuses
  *   - UA — User-Agent string sent on every request
@@ -169,26 +170,28 @@ export async function fetchWithRetry(
 }
 
 /**
- * Fetch a bulk download (tarball / OpenAPI spec / llms-full / info archive)
- * with the body read INSIDE the retry loop.
+ * Fetch with the body read INSIDE the retry loop.
  *
  * fetchWithRetry alone protects only the request up to response headers:
  * the returned Response's body is still tied to the per-attempt timeout
  * signal, so a stalled body rejects mid-read with undici's "terminated"
  * once the timeout fires - outside any retry, failing the whole source
  * (seen in CI: gitea-api's swagger download stalled on a GitHub runner
- * and died as "terminated" despite the upstream being healthy).
+ * and died as "terminated" despite the upstream being healthy; and
+ * freshtomato's dokuwiki discovery silently returned 0 URLs when the
+ * slow wiki's index body stalled, docs-ssh#56).
  *
  * Status classification matches fetchWithRetry: 4xx (except 413/429)
  * fails immediately via NonRetryableHttpError; 5xx/413/429 and body-read
  * failures are retried with backoff, honouring Retry-After.
  */
-export async function fetchBufferWithRetry(
+async function fetchBodyWithRetry<T>(
   url: string,
-  retries = BULK_RETRIES,
-  timeout = BULK_TIMEOUT,
-  signal?: AbortSignal,
-): Promise<Buffer> {
+  retries: number,
+  timeout: number,
+  signal: AbortSignal | undefined,
+  read: (res: Response) => Promise<T>,
+): Promise<T> {
   return retryWithBackoff(
     async () => {
       // retries=0: fetchWithRetry still classifies statuses, but the outer
@@ -200,7 +203,7 @@ export async function fetchBufferWithRetry(
         }
         throw new RetryableHttpError(`HTTP ${res.status} for ${url}`, res);
       }
-      return Buffer.from(await res.arrayBuffer());
+      return await read(res);
     },
     {
       retries,
@@ -213,4 +216,26 @@ export async function fetchBufferWithRetry(
       },
     },
   );
+}
+
+/** Bulk download (tarball / OpenAPI spec / llms-full / info archive) as bytes. */
+export async function fetchBufferWithRetry(
+  url: string,
+  retries = BULK_RETRIES,
+  timeout = BULK_TIMEOUT,
+  signal?: AbortSignal,
+): Promise<Buffer> {
+  return fetchBodyWithRetry(url, retries, timeout, signal, async (res) =>
+    Buffer.from(await res.arrayBuffer()),
+  );
+}
+
+/** Discovery / gating page fetch as text, body read covered by the retry. */
+export async function fetchTextWithRetry(
+  url: string,
+  retries = BULK_RETRIES,
+  timeout = REQUEST_TIMEOUT,
+  signal?: AbortSignal,
+): Promise<string> {
+  return fetchBodyWithRetry(url, retries, timeout, signal, (res) => res.text());
 }

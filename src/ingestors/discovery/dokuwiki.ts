@@ -15,7 +15,7 @@
  * tested against the regex, so language or playground subtrees cost no
  * requests. The regex still applies to final page URLs in HttpIngestor.
  */
-import { BULK_RETRIES, CONCURRENCY, fetchWithRetry } from "../http-client.js";
+import { BULK_RETRIES, CONCURRENCY, fetchTextWithRetry } from "../http-client.js";
 
 const SKIP_EXTENSIONS = /\.(css|js|json|xml|png|jpe?g|gif|svg|ico|woff2?|ttf|eot|zip|tar|gz|pdf)$/i;
 // DokuWiki chrome paths that leak from idx-page sidebars when the wiki
@@ -42,6 +42,8 @@ export async function discoverFromDokuWiki(
   const pages = new Set<string>();
   const visited = new Set<string>();
   const queue: string[] = [indexUrl];
+  let failures = 0;
+  let firstError: unknown;
 
   while (queue.length > 0 && visited.size < MAX_IDX_PAGES && pages.size < MAX_PAGES) {
     const batch = queue.splice(0, CONCURRENCY).filter((u) => !visited.has(u));
@@ -50,13 +52,22 @@ export async function discoverFromDokuWiki(
 
     const results = await Promise.allSettled(
       batch.map(async (u) => {
-        const res = await fetchWithRetry(u, BULK_RETRIES);
-        return res.ok ? { html: await res.text(), base: u } : { html: "", base: u };
+        // Body read inside the retry loop: a slow wiki's stalled body
+        // rejects with "terminated" and gets retried, not dropped.
+        const html = await fetchTextWithRetry(u, BULK_RETRIES);
+        return { html, base: u };
       }),
     );
 
     for (const result of results) {
-      if (result.status !== "fulfilled" || !result.value.html) continue;
+      if (result.status !== "fulfilled") {
+        failures++;
+        firstError ??= result.reason;
+        const msg = result.reason instanceof Error ? result.reason.message : String(result.reason);
+        console.warn(`  [dokuwiki] fetch failed: ${msg}`);
+        continue;
+      }
+      if (!result.value.html) continue;
       const { html, base } = result.value;
 
       const hrefRegex = /href="([^"\s]+)"/gi;
@@ -89,6 +100,16 @@ export async function discoverFromDokuWiki(
         pages.add(abs.href);
       }
     }
+  }
+
+  // A crawl that found nothing while fetches failed is an outage, not an
+  // empty wiki: surface the cause instead of a silent [] that downstream
+  // reads as "upstream format may have changed" (docs-ssh#56, build #304).
+  if (pages.size === 0 && failures > 0) {
+    const msg = firstError instanceof Error ? firstError.message : String(firstError);
+    throw new Error(
+      `DokuWiki discovery for ${indexUrl}: 0 pages, ${failures} fetch(es) failed (first: ${msg})`,
+    );
   }
 
   return [...pages];

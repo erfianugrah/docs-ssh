@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { fetchBufferWithRetry, NonRetryableHttpError, parseRetryAfter } from "../../../src/ingestors/http-client.js";
+import { fetchBufferWithRetry, fetchTextWithRetry, NonRetryableHttpError, parseRetryAfter } from "../../../src/ingestors/http-client.js";
 
 describe("fetchBufferWithRetry", () => {
   afterEach(() => {
@@ -68,6 +68,47 @@ describe("fetchBufferWithRetry", () => {
     // default BULK_RETRIES = 5: initial + 5 retries = 6 total
     expect(mockFetch).toHaveBeenCalledTimes(6);
     vi.useRealTimers();
+  });
+});
+
+describe("fetchTextWithRetry", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("retries when the body read rejects mid-read, then succeeds", async () => {
+    // Same class as the gitea-api buffer stall: discovery pages read
+    // res.text() outside the retry loop, so a slow host's body stall
+    // dropped the whole source to 0 URLs (docs-ssh#56, freshtomato).
+    const mockFetch = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        text: async () => {
+          throw new TypeError("terminated");
+        },
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        text: async () => "<html>ok</html>",
+      });
+    vi.stubGlobal("fetch", mockFetch);
+
+    const text = await fetchTextWithRetry("https://example.com/page");
+    expect(text).toBe("<html>ok</html>");
+    expect(mockFetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not retry a 404", async () => {
+    const mockFetch = vi.fn().mockResolvedValue({ ok: false, status: 404 });
+    vi.stubGlobal("fetch", mockFetch);
+
+    await expect(fetchTextWithRetry("https://example.com/missing")).rejects.toThrow(
+      NonRetryableHttpError,
+    );
+    expect(mockFetch).toHaveBeenCalledTimes(1);
   });
 });
 
