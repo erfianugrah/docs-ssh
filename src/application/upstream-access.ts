@@ -53,14 +53,13 @@ export interface UpstreamAccess {
 
 export const UPSTREAM_ACCESS: Readonly<Record<string, UpstreamAccess>> = {
   "www.st.com": {
-    status: "blocked",
+    status: "lifted",
     since: "2026-11-11",
-    checked: "2026-11-22",
+    checked: "2026-12-01",
     evidence:
-      "Akamai (e40218.a.akamaiedge.net): TLS completes, then HTTP/2 stream reset INTERNAL_ERROR or a silent stall over HTTP/1.1; any UA, browser headers too; dev box and servarr the same",
+      "Akamai (e40218.a.akamaiedge.net): TLS completes, then HTTP/2 stream reset INTERNAL_ERROR or a silent stall over HTTP/1.1; any UA, browser headers too; dev box and servarr the same. Still stalling in the 2026-11-29/30 probes; the datasheet probe answered 200 from the runner on 2026-12-01 (run 311 rerun) and 200 with the full PDF from annex",
     fallback:
-      "pinned Wayback captures of the resource/en/... PDFs (vendor-docs.ts fetch column, provenance only: ST's terms forbid redistribution); SVDs from modm-io/cmsis-svd-stm32 (stm32-svd)",
-    probe: "https://www.st.com/resource/en/datasheet/usblc6-2.pdf",
+      "keep the pinned Wayback captures of the resource/en/... PDFs (vendor-docs.ts fetch column, provenance only: ST's terms forbid redistribution); SVDs from modm-io/cmsis-svd-stm32 (stm32-svd)",
   },
   "www.st.com.cn": {
     status: "blocked",
