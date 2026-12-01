@@ -109,7 +109,8 @@ const slugify = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, "-").repla
  * position-suffixed page (cloudflare limits-3600.md -> limits-3603.md).
  * Falls back to `<slug>-<fallback>.md` without a URL or when the URL name
  * is taken too.
- * simplify: the FIRST page with a title keeps the bare slug, so a new
+ * simplify (upgrade when a link or bookmark breaks on such a swap): the
+ * FIRST page with a title keeps the bare slug, so a new
  * same-titled page inserted before it still swaps the two; suffixing every
  * member of a duplicate group would fix that at the cost of renaming them.
  */

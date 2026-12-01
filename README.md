@@ -1,6 +1,6 @@
 # docs-ssh
 
-Self-hosted SSH docs server for AI agents. Serves 449 documentation sources — including Supabase, Cloudflare, Vercel, AWS, Docker, Kubernetes, Next.js, React, PostgreSQL, Terraform, MDN, Pi, and more — plus blogs, changelogs, and OpenAPI specs as a searchable markdown filesystem over SSH. See `src/application/sources.ts` for the full list.
+Self-hosted SSH docs server for AI agents. Serves 454 documentation sources — including Supabase, Cloudflare, Vercel, AWS, Docker, Kubernetes, Next.js, React, PostgreSQL, Terraform, MDN, Pi, and more — plus blogs, changelogs, and OpenAPI specs as a searchable markdown filesystem over SSH. See `src/application/sources.ts` for the full list.
 
 ## Get started
 
@@ -134,7 +134,7 @@ The [remote MCP endpoint](#remote-mcp-claude--chatgpt-connectors) exposes these 
 
 ## Doc sources
 
-449 sources covering programming languages, frameworks, databases, cloud platforms, and developer tooling. Full canonical list lives in [`src/application/sources.ts`](src/application/sources.ts); the live server reports counts via:
+454 sources covering programming languages, frameworks, databases, cloud platforms, and developer tooling. Full canonical list lives in [`src/application/sources.ts`](src/application/sources.ts); the live server reports counts via:
 
 ```bash
 ssh -p 2222 docs@docs.erfi.io sources
@@ -144,18 +144,21 @@ Sources are fetched using the most reliable mechanism the upstream offers, in th
 
 | Mechanism | Count | Notes |
 |-----------|-------|-------|
-| **git sparse-checkout** | ~83 | Clone the upstream's docs directory. Markdown direct from source. |
-| **bulk archive** | 1 | Single `.tar.gz` (Supabase publishes one). |
+| **git sparse-checkout** | 242 | Clone the upstream's docs directory. Markdown direct from source (also OpenAPI dirs, SVD register maps, code). |
+| **bulk archive** | 1 | archwiki: Arch's `arch-wiki-docs` package (`.pkg.tar.zst`). |
 | **rsync module** | 1 | Full IETF RFC corpus (~10k RFCs + BCP/FYI/IEN/STD subseries) via `rsync.rfc-editor.org::rfcs-text-only`. |
-| **`llms-full.txt`** | ~12 | AI-targeted single-file dump (Cloudflare, Vercel, Next.js, Bitwarden, etc.). |
-| **OpenAPI spec** | ~10 | Converted to per-endpoint-group markdown at ingestion time. |
-| **per-page HTML scrape** | ~30 | Last resort — sitemap, llms-index, toc, rss, mediawiki. |
+| **`llms-full.txt`** | 19 | AI-targeted single-file dump (Cloudflare, Vercel, Next.js, Bitwarden, etc.). |
+| **OpenAPI spec** | 25 | Converted to per-endpoint-group markdown at ingestion time. |
+| **PDF / texinfo / status feed** | 10 | Vendor datasheets and manuals (`pdftotext`), GNU info manuals, incident history. |
+| **per-page HTML scrape** | 156 | Last resort - llms.txt index, toc, sitemap, rss, mediawiki, dokuwiki, URL lists. |
+
+Counts as of 2026-12-01 (454 sources); `src/application/sources.ts` is canonical.
 
 ### API reference sources
 
 OpenAPI specs are converted to per-tag markdown at ingestion time. Each output dir has `api/overview.md` (endpoint index) plus one file per tag/group.
 
-Live: `aws-api`, `authentik-api`, `cloudflare-api`, `docker-api`, `flyio-api`, `gitea-api`, `keycloak-api`, `kubernetes-api`, `supabase-api`, `supabase-auth-api`.
+Sources named `*-api` (26 as of 2026-12-01) include `aws-api`, `cloudflare-api`, `docker-api`, `kubernetes-api`, `supabase-api`, `stripe-api`, the *arr APIs and `win32-api`; `docs_sources filter=api` lists them all.
 
 ## Build from source
 
@@ -193,7 +196,7 @@ fly deploy
 - **Read-only filesystem** — docs cannot be modified at runtime
 - **Capability-restricted** — `cap_drop: ALL`, adds back only CHOWN/SETUID/SETGID/SYS_CHROOT/AUDIT_WRITE
 - **no-new-privileges** — processes cannot escalate
-- **Runtime host keys** - ed25519 + RSA generated on first start, never baked into the image (production keeps them on a volume so the key survives redeploys)
+- **Runtime host keys** - ed25519 + RSA generated on first start, never baked into the image (the production compose file mounts them from a volume so the key survives redeploys; `compose.prod.yaml` in this repo uses a tmpfs, so its keys change per start)
 - **Content sanitised** — ANSI escapes, null bytes, control characters stripped at ingest
 - **Path traversal prevented** — `..` stripped from all paths during ingest
 - **Output capped** — 51K char limit with truncation hints prevents context window exhaustion
@@ -221,7 +224,7 @@ pnpm test:coverage   # with coverage report
 pnpm lint            # typecheck only
 pnpm generate:tools  # regenerate commands/tools.sh + commands/tools-pi.sh
 
-# Release (bumps package.json, commits, tags, pushes — triggers release workflow)
+# Release (bumps package.json, commits, tags, pushes — a `v*` tag triggers build.yml)
 pnpm release:patch   # 0.8.3 → 0.8.4
 pnpm release:minor   # 0.8.4 → 0.9.0
 pnpm release:major   # 0.9.0 → 1.0.0

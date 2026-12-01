@@ -30,6 +30,7 @@ _cache_free_kb() {
 }
 
 # simplify: wipe-all eviction, not LRU; queries are cheap to recompute.
+# LRU if cached-query hit rates drop after evictions (the query log's cached field).
 _cache_evict() {
   _used=$(du -sk "$CACHE_DIR" 2>/dev/null | cut -f1)
   if [ "${_used:-0}" -gt "$CACHE_MAX_KB" ]; then

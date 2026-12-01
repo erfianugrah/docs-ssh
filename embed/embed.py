@@ -51,7 +51,8 @@ def load_state(state_dir):
             shas.append(s)
     vecs = np.load(vectors)
     if vecs.shape[0] != len(paths):
-        # simplify: a torn pair is discarded and everything re-embedded
+        # simplify: a torn pair is discarded and everything re-embedded;
+        # recover per file if a full re-embed outgrows the 3h runner cap
         return empty_state()
     return paths, shas, vecs
 
