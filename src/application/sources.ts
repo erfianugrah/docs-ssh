@@ -6208,6 +6208,70 @@ export const SOURCES: readonly DocSource[] = [
     userAgent: BROWSER_UA,
   }),
 
+  // Component datasheets cited in the owner's hardware repos (docs-ssh#63,
+  // 2026-12-01), one source per part family, many vendors each. Rows and
+  // per-document provenance: vendor-docs.ts; hosts that block us:
+  // upstream-access.ts. Free public vendor downloads only (no login, no
+  // NDA; PixArt sensors and a TDK sheet stamped CONFIDENTIAL left out). ST,
+  // Nordic, Nuvoton, RP and HPMicro SDK docs have their own cards
+  // (docs-ssh#53, #41, #50, #51). A failing PDF is skipped (HttpIngestor),
+  // so one slow vendor host does not drop the family.
+  new DocSource({
+    name: "sensor-datasheets",
+    type: "http",
+    url: "https://www.ti.com/sensors/magnetic-sensors/overview.html",
+    format: "pdf",
+    discovery: "pdf",
+    ...vendorPdfFields("sensor-datasheets"),
+    description:
+      "Sensor datasheets: linear Hall and TMR (TI DRV5055/5056/TMAG5123, MagnTek MT910x, Honeywell SS49E, Allegro A1304, Semiment SC4xxx, Hallwee, MultiDimension, GoChip, TDK TAS), optical (Vishay TCST, TI OPT3004), touch (Azoteq IQS318)",
+    tags: ["hardware"],
+  }),
+  new DocSource({
+    name: "analog-ic-datasheets",
+    type: "http",
+    url: "https://www.ti.com/data-converters/overview.html",
+    format: "pdf",
+    discovery: "pdf",
+    ...vendorPdfFields("analog-ic-datasheets"),
+    description:
+      "Analog IC datasheets and app notes: SAR ADCs (TI ADS79xx/ADS8xxx/ADS131M, ADI AD7606/LTC2358, MCP3208), analog muxes and switches (TMUX, CD74HC4067, 74HC4051), references (REF50xx), op-amps/comparators, DACs, current and power monitors",
+    tags: ["hardware"],
+  }),
+  new DocSource({
+    name: "interface-ic-datasheets",
+    type: "http",
+    url: "https://www.ti.com/interface/overview.html",
+    format: "pdf",
+    discovery: "pdf",
+    ...vendorPdfFields("interface-ic-datasheets"),
+    description:
+      "Interface IC datasheets and app notes: USB PHYs (USB3320/USB334x, ULPI/UTMI specs), USB switches (FSUSB42, PI3USB102, TS3USB221, SGM7227, NX3DV221), ESD/TVS, USB layout guidelines, optocouplers, LED drivers, SPI flash, chip antennas and RF layout",
+    tags: ["hardware"],
+  }),
+  new DocSource({
+    name: "power-ic-datasheets",
+    type: "http",
+    url: "https://www.ti.com/power-management/overview.html",
+    format: "pdf",
+    discovery: "pdf",
+    ...vendorPdfFields("power-ic-datasheets"),
+    description:
+      "Power IC datasheets and app notes: LDOs (TPS7A47, TLV757P, XC6206), bucks (TPS6291x), load switches and eFuses (TPS22810, TPS2553), chargers and fuel gauges (BQ25628, BQ27427, MAX17048), MOSFETs, power inductors (Coilcraft XGL, Bourns, Murata) and layout/EMI notes",
+    tags: ["hardware"],
+  }),
+  new DocSource({
+    name: "mcu-datasheets",
+    type: "http",
+    url: "https://www.nxp.com/products/processors-and-microcontrollers:MICROCONTROLLERS",
+    format: "pdf",
+    discovery: "pdf",
+    ...vendorPdfFields("mcu-datasheets"),
+    description:
+      "MCU datasheets, errata and manuals beyond the per-family sources: NXP LPC55S6x/LPC546xx/MCX N/i.MX RT10xx, Microchip SAM E70/PIC32MZ, Infineon XMC7200/XMC4700, Artery AT32F435/F408, Geehy APM32F4, GigaDevice GD32F527/H737, WCH CH32H417, HPMicro HPM5300, Espressif ESP32-P4, ADI MAX32690, Nations N32H482",
+    tags: ["hardware"],
+  }),
+
   // -- end batch w28-pdf --
 
   // -- batch w17-rst (2026-11-07; insert this batch's entries below) --

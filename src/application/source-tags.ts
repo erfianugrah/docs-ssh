@@ -544,6 +544,11 @@ export const SOURCE_TAGS: Record<string, readonly string[]> = {
   "wch-ch32v30x": ["hardware"],
   "usb-hid-usage-tables": ["hardware", "standards"],
   "at32f405": ["hardware"],
+  "sensor-datasheets": ["hardware"],
+  "analog-ic-datasheets": ["hardware"],
+  "interface-ic-datasheets": ["hardware"],
+  "power-ic-datasheets": ["hardware"],
+  "mcu-datasheets": ["hardware"],
 
   // -- end batch w28-pdf --
 

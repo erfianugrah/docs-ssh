@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { HttpIngestor, readBody } from "../../../src/ingestors/HttpIngestor.js";
+import { HttpIngestor, pdfDirName, readBody } from "../../../src/ingestors/HttpIngestor.js";
 import { DocSource } from "../../../src/domain/DocSource.js";
 import * as os from "node:os";
 import * as path from "node:path";
@@ -2386,6 +2386,17 @@ describe("readBody", () => {
 
   it("falls back to text() for responses without arrayBuffer", async () => {
     expect(await readBody({ text: async () => "plain" }, "text/html")).toBe("plain");
+  });
+});
+
+describe("pdfDirName", () => {
+  it("drops .pdf and the query string, prefixes the parent segment on a clash, then counts", () => {
+    const used = new Set<string>();
+    expect(pdfDirName("https://www.novosns.com/en/datasheet/MT9102ET/MT9102.pdf", used)).toBe("MT9102");
+    expect(pdfDirName("https://www.novosns.com/datasheet/MT9102DT-1616/MT9102.pdf", used)).toBe("MT9102DT-1616-MT9102");
+    expect(pdfDirName("https://x.example/MT9102DT-1616/MT9102.pdf", used)).toBe("MT9102-2");
+    expect(pdfDirName("https://datasheet.lcsc.com/datasheet/pdf/73c6.pdf?productCode=C1", used)).toBe("73c6");
+    expect(pdfDirName("https://x.example/a/Datasheet%20V1.pdf", used)).toBe("Datasheet V1");
   });
 });
 

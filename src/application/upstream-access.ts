@@ -184,9 +184,74 @@ export const UPSTREAM_ACCESS: Readonly<Record<string, UpstreamAccess>> = {
   "www.nxp.com": {
     status: "login",
     since: "2026-11-11",
-    checked: "2026-11-11",
-    evidence: "i.MX RT reference manuals, HDUGs, EVK schematics and most app notes need an NXP account (checked by hand 2026-11-11)",
-    fallback: "datasheets/errata via Wayback; SVDs from imxrt-ral; the rest not mirrored",
+    checked: "2026-12-01",
+    evidence:
+      "i.MX RT reference manuals, HDUGs, EVK schematics and most app notes need an NXP account (checked by hand 2026-11-11; RT1010/RT1020 RMs redirect to login.nxp.com 2026-12-01). Datasheets and errata download without login with the full fetcher UA (2026-12-01); MCXNx4xDS.pdf is 404 live",
+    fallback: "datasheets/errata live (mcu-datasheets), MCX N datasheet via a pinned capture; SVDs from imxrt-ral; reference manuals not mirrored",
+  },
+  // -- Hosts met adding the component datasheet sources (docs-ssh#63).
+  // Probed 2026-12-01 from the router with the fetcher UA; the browser UA
+  // saw the same. Rows on them carry pinned Wayback captures in `fetch`.
+  "www.analog.com": {
+    status: "blocked",
+    since: "2026-12-01",
+    checked: "2026-12-01",
+    evidence: "curl: (92) HTTP/2 stream 1 reset by server (error 0x2 INTERNAL_ERROR) for any UA; --http1.1 stalls with 0 bytes (same signature as www.st.com)",
+    fallback: "pinned Wayback captures (vendor-docs.ts: AD7490, AD7606, AD7949, LTC2358-16, MT-101, LTC3245, LTC3256, MAX17048, MAX77757, MAX32690)",
+    probe: "https://www.analog.com/media/en/technical-documentation/data-sheets/MAX17048-MAX17049.pdf",
+  },
+  "assets.nexperia.com": {
+    status: "blocked",
+    since: "2026-12-01",
+    checked: "2026-12-01",
+    evidence: "403 text/html Akamai 'Access Denied' page for any UA",
+    fallback: "pinned Wayback captures (74HC4051, BAT54-Q, BAV70)",
+    probe: "https://assets.nexperia.com/documents/data-sheet/BAT54-Q.pdf",
+  },
+  "www.silabs.com": {
+    status: "blocked",
+    since: "2026-12-01",
+    checked: "2026-12-01",
+    evidence: "403 text/html for any UA on /documents/public/ PDFs",
+    fallback: "pinned Wayback captures (AN895, UG103.17)",
+    probe: "https://www.silabs.com/documents/public/application-notes/AN895.pdf",
+  },
+  "product.tdk.com": {
+    status: "blocked",
+    since: "2026-12-01",
+    checked: "2026-12-01",
+    evidence: "403 text/html Akamai 'Access Denied' for any UA, browser headers too; product.tdk.cn answers 567 (WAF)",
+    fallback: "pinned Wayback capture of the TAS catalog",
+    probe: "https://product.tdk.com/system/files/dam/doc/product/sensor/angle/tmr-angle/catalog/sensor_angle-tmr-angle_tas_en.pdf",
+  },
+  "product.torexsemi.com": {
+    status: "blocked",
+    since: "2026-12-01",
+    checked: "2026-12-01",
+    evidence: "403 text/html for any UA (www.torexsemi.com the same)",
+    fallback: "pinned Wayback captures (XC6206, XCL220)",
+    probe: "https://product.torexsemi.com/system/files/series/xc6206.pdf",
+  },
+  "www.we-online.com": {
+    status: "blocked",
+    since: "2026-12-01",
+    checked: "2026-12-01",
+    evidence: "403 text/html for any UA on /components/media/ PDFs",
+    fallback: "pinned Wayback capture (ANP047)",
+  },
+  "www.monolithicpower.com": {
+    status: "challenge",
+    since: "2026-12-01",
+    checked: "2026-12-01",
+    evidence: "200 text/html 'Client Challenge' page in place of the PDF, any UA",
+    fallback: "www.monolithicpower.cn serves the same paths as PDF (slow): fetch column of AN139, MPM3833C",
+  },
+  "docs.bekencorp.com": {
+    status: "challenge",
+    since: "2026-12-01",
+    checked: "2026-12-01",
+    evidence: "HTTP 468 WAF page for any UA; no Wayback capture of the BK3633/BK7258 datasheets",
+    fallback: "none: Beken not mirrored",
   },
   "openvpn.net": {
     status: "lifted",

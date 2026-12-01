@@ -609,6 +609,7 @@ export class HttpIngestor implements DocIngestor {
     // previous copy survives a broad outage. check-sources still reports
     // every unreachable PDF.
     const failed: string[] = [];
+    const usedDirs = new Set<string>();
 
     for (const pdfUrl of urls) {
       console.log(`  [${source.name}]   fetching ${pdfUrl}`);
@@ -649,9 +650,7 @@ export class HttpIngestor implements DocIngestor {
         // A pinned Wayback capture cites the vendor's own URL; its last path
         // segment is the original filename either way.
         const citeUrl = waybackOriginal(pdfUrl) ?? pdfUrl;
-        const pdfBasename = decodeURIComponent(
-          citeUrl.split("/").pop()?.replace(/\.pdf$/i, "") ?? source.name,
-        );
+        const pdfBasename = pdfDirName(citeUrl, usedDirs) || source.name;
         const title = source.pdfTitles?.[pdfUrl] ?? source.description ?? pdfBasename;
 
         const sections = splitPdfText(text, title, citeUrl);
@@ -918,6 +917,28 @@ function bulkOrigin(source: DocSource): string | undefined {
 export function waybackOriginal(url: string): string | undefined {
   const m = url.match(/^https?:\/\/web\.archive\.org\/web\/\d+(?:id_|if_)?\/(https?:\/\/.+)$/);
   return m?.[1];
+}
+
+/**
+ * Directory a PDF's section pages go in: the file name without `.pdf` (query
+ * string dropped: LCSC copies carry `?productCode=`). Two PDFs of one source
+ * with the same file name (MagnTek serves every MT910x variant as
+ * MT9102.pdf) would overwrite each other, so a name already in `used` gets
+ * the parent path segment in front, then a counter. Records the result.
+ */
+export function pdfDirName(citeUrl: string, used: Set<string>): string {
+  let segs: string[];
+  try {
+    segs = new URL(citeUrl).pathname.split("/").filter(Boolean).map((s) => decodeURIComponent(s));
+  } catch {
+    segs = citeUrl.split("?")[0].split("/").filter(Boolean);
+  }
+  const base = (segs.at(-1) ?? "").replace(/\.pdf$/i, "");
+  let name = base;
+  if (used.has(name) && segs.length > 1) name = `${segs.at(-2)}-${base}`;
+  for (let i = 2; used.has(name); i++) name = `${base}-${i}`;
+  used.add(name);
+  return name;
 }
 
 function urlToPath(url: string, baseUrl: string): string {

@@ -138,6 +138,13 @@ export const SOURCE_FLOORS: Readonly<Record<string, number>> = {
   "usb-hid-usage-tables": 60,
   // DS (~84 pages) + AN0185 EN + ZH. ~30 sections across all three.
   "at32f405": 200,    // 307 md from 4 PDFs (2026-11-08)
+  // Component datasheets (docs-ssh#63), local fetch 2026-12-01. A PDF that
+  // fails is skipped, so the floor (~65%) is what catches a vendor outage.
+  "sensor-datasheets": 125,       // 193 md from 19 PDFs
+  "analog-ic-datasheets": 800,    // 1254 md from 48 PDFs
+  "interface-ic-datasheets": 550, // 841 md from 52 PDFs
+  "power-ic-datasheets": 450,     // 691 md from 62 PDFs
+  "mcu-datasheets": 850,          // 1331 md from 25 PDFs
 
   // -- end batch w28-pdf --
 
