@@ -36,6 +36,10 @@ jobs:
       - name: Install docutils
         run: python3 -c 'import docutils' 2>/dev/null || { apt-get update -qq && apt-get install -y -qq python3-docutils; }
 
+      # HttpIngestor pdf-discovery tests run pdftotext (they skip without it).
+      - name: Install pdftotext
+        run: command -v pdftotext || { apt-get update -qq && apt-get install -y -qq poppler-utils; }
+
       - name: Run tests
         run: pnpm test:coverage
 

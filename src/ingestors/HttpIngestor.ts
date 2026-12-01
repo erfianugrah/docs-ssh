@@ -600,17 +600,47 @@ export class HttpIngestor implements DocIngestor {
 
     const files = new Map<string, DocFile>();
     let totalPages = 0;
+    // The source's userAgent reaches the PDF downloads too (a ua-filtered
+    // vendor host, upstream-access.ts).
+    const headers = source.userAgent ? { "User-Agent": source.userAgent } : undefined;
+    // A multi-vendor source spans dozens of hosts: one PDF that fails (404,
+    // block, an HTML page instead of the file) is skipped, and the source
+    // fails only when the failures are not outnumbered by good PDFs, so the
+    // previous copy survives a broad outage. check-sources still reports
+    // every unreachable PDF.
+    const failed: string[] = [];
 
     for (const pdfUrl of urls) {
       console.log(`  [${source.name}]   fetching ${pdfUrl}`);
-      const buffer = await fetchBufferWithRetry(pdfUrl, BULK_RETRIES, BULK_TIMEOUT, signal);
+      let buffer: Buffer;
+      try {
+        buffer = await fetchBufferWithRetry(pdfUrl, BULK_RETRIES, BULK_TIMEOUT, signal, headers);
+        if (buffer.subarray(0, 5).toString("latin1") !== "%PDF-") {
+          throw new Error(`not a PDF (starts ${JSON.stringify(buffer.subarray(0, 16).toString("latin1"))})`);
+        }
+      } catch (err) {
+        if (signal?.aborted) throw err;
+        const msg = `${err instanceof Error ? err.message : String(err)} (${pdfUrl})`;
+        console.warn(`  [${source.name}]   skipped: ${msg}`);
+        failed.push(msg);
+        continue;
+      }
 
       // Write to temp file - pdftotext needs a file path, not stdin
       const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "pdf-"));
       const tmpPdf = path.join(tmpDir, "input.pdf");
       try {
         await fs.writeFile(tmpPdf, buffer);
-        const { text, pageCount } = pdftotextLayout(tmpPdf);
+        let text: string;
+        let pageCount: number;
+        try {
+          ({ text, pageCount } = pdftotextLayout(tmpPdf));
+        } catch (err) {
+          const msg = `pdftotext: ${err instanceof Error ? err.message.split("\n")[0] : String(err)} (${pdfUrl})`;
+          console.warn(`  [${source.name}]   skipped: ${msg}`);
+          failed.push(msg);
+          continue;
+        }
         console.log(
           `  [${source.name}]   ${(text.length / 1024).toFixed(0)} KB text, ${pageCount} pages`,
         );
@@ -642,8 +672,11 @@ export class HttpIngestor implements DocIngestor {
       }
     }
 
+    if (failed.length > 0 && failed.length >= urls.length - failed.length) {
+      throw new Error(`${failed.length}/${urls.length} PDF(s) failed: ${failed[0]}`);
+    }
     console.log(
-      `  [${source.name}] ${files.size} markdown files from ${urls.length} PDF(s), ${totalPages} pages`,
+      `  [${source.name}] ${files.size} markdown files from ${urls.length - failed.length}/${urls.length} PDF(s), ${totalPages} pages`,
     );
     return new DocSet(source, files, new Date());
   }

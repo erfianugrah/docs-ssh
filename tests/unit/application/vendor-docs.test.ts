@@ -48,6 +48,16 @@ describe("vendor-docs manifest", () => {
     }
   });
 
+  it("PDF file names are unique within a source (each PDF's pages land in a dir named after it)", () => {
+    const seen = new Map<string, string>();
+    for (const d of VENDOR_DOCS.filter((r) => r.source)) {
+      const base = decodeURIComponent(d.url.split("/").pop()!.replace(/\.pdf$/i, ""));
+      const key = `${d.source}/${base}`;
+      expect(seen.get(key), `${d.vendor}/${d.doc}: same file name as ${seen.get(key)} in ${d.source}`).toBeUndefined();
+      seen.set(key, `${d.vendor}/${d.doc}`);
+    }
+  });
+
   it("vendorPdfFields: fetch URL wins, titles carry doc number and revision, unknown source throws", () => {
     const docs: VendorDoc[] = [
       { vendor: "st", doc: "AN4879", title: "USB hardware and PCB guidelines", rev: "Rev 13", url: "https://www.st.com/a.pdf", fetch: "https://web.archive.org/web/20260101000000id_/https://www.st.com/a.pdf", source: "s" },

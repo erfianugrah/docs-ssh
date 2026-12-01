@@ -2388,3 +2388,80 @@ describe("readBody", () => {
     expect(await readBody({ text: async () => "plain" }, "text/html")).toBe("plain");
   });
 });
+
+// Smallest PDF pdftotext reads: one page, one line of text.
+const TINY_PDF = [
+  "%PDF-1.1",
+  "1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj",
+  "2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj",
+  "3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 300 100]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>>>endobj",
+  "4 0 obj<</Length 44>>stream",
+  "BT /F1 12 Tf 10 50 Td (1 Overview text) Tj ET",
+  "endstream endobj",
+  "5 0 obj<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>endobj",
+  "trailer<</Root 1 0 R>>",
+  "%%EOF",
+].join("\n");
+
+let hasPdftotext = true;
+try {
+  (await import("node:child_process")).execFileSync("pdftotext", ["-v"], { stdio: "ignore" });
+} catch {
+  hasPdftotext = false;
+}
+
+describe.skipIf(!hasPdftotext)("HttpIngestor pdf discovery", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  const pdfResponse = (body: string) => ({
+    ok: true,
+    status: 200,
+    headers: new Headers(),
+    arrayBuffer: async () => new TextEncoder().encode(body).buffer,
+  });
+  const pdfSource = (urls: string[], userAgent?: string) =>
+    new DocSource({
+      name: "pdfs",
+      type: "http",
+      url: "https://vendor.example/",
+      format: "pdf",
+      discovery: "pdf",
+      discoveryUrl: urls.join(" "),
+      userAgent,
+    });
+
+  it("sends the source's userAgent and skips a PDF that fails while most succeed", async () => {
+    const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "docs-ssh-pdf-"));
+    const mockFetch = vi.fn().mockImplementation(async (url: string) => {
+      if (url.endsWith("gone.pdf")) return { ok: false, status: 404, headers: new Headers() };
+      if (url.endsWith("html.pdf")) return pdfResponse("<html>blocked</html>");
+      return pdfResponse(TINY_PDF);
+    });
+    vi.stubGlobal("fetch", mockFetch);
+
+    const urls = ["a", "b", "c", "gone", "html"].map((n) => `https://vendor.example/${n}.pdf`);
+    const set = await new HttpIngestor().ingest(pdfSource(urls, "Browser/1.0"), tmpDir);
+
+    const dirs = new Set([...set.files.keys()].map((p) => p.split("/")[0]));
+    expect(dirs).toEqual(new Set(["a", "b", "c"]));
+    for (const call of mockFetch.mock.calls) {
+      expect((call[1] as RequestInit).headers).toMatchObject({ "User-Agent": "Browser/1.0" });
+    }
+    await fs.rm(tmpDir, { recursive: true });
+  });
+
+  it("fails the source when failed PDFs are not outnumbered by good ones", async () => {
+    const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "docs-ssh-pdf-"));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockImplementation(async (url: string) =>
+        url.endsWith("a.pdf") ? pdfResponse(TINY_PDF) : { ok: false, status: 404, headers: new Headers() },
+      ),
+    );
+    const urls = ["a", "gone"].map((n) => `https://vendor.example/${n}.pdf`);
+    await expect(new HttpIngestor().ingest(pdfSource(urls), tmpDir)).rejects.toThrow(/1\/2 PDF\(s\) failed/);
+    await fs.rm(tmpDir, { recursive: true });
+  });
+});

@@ -191,12 +191,13 @@ async function fetchBodyWithRetry<T>(
   timeout: number,
   signal: AbortSignal | undefined,
   read: (res: Response) => Promise<T>,
+  extraHeaders?: Record<string, string>,
 ): Promise<T> {
   return retryWithBackoff(
     async () => {
       // retries=0: fetchWithRetry still classifies statuses, but the outer
       // loop owns retrying so body-read errors are covered too.
-      const res = await fetchWithRetry(url, 0, timeout, signal);
+      const res = await fetchWithRetry(url, 0, timeout, signal, extraHeaders);
       if (!res.ok) {
         if (res.status < 500 && res.status !== 413 && res.status !== 429) {
           throw new NonRetryableHttpError(res.status, url);
@@ -224,9 +225,15 @@ export async function fetchBufferWithRetry(
   retries = BULK_RETRIES,
   timeout = BULK_TIMEOUT,
   signal?: AbortSignal,
+  extraHeaders?: Record<string, string>,
 ): Promise<Buffer> {
-  return fetchBodyWithRetry(url, retries, timeout, signal, async (res) =>
-    Buffer.from(await res.arrayBuffer()),
+  return fetchBodyWithRetry(
+    url,
+    retries,
+    timeout,
+    signal,
+    async (res) => Buffer.from(await res.arrayBuffer()),
+    extraHeaders,
   );
 }
 
