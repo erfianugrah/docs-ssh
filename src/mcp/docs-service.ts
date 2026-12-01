@@ -64,7 +64,9 @@ export function bashRunner(timeoutMs = 60_000, maxConcurrent = 8): Runner {
     limit(
       () =>
         new Promise((resolve) => {
-          const child = spawn("/bin/bash", ["-c", command], {
+          // "bash" from PATH: /bin/bash exists in the image but not on NixOS
+          // hosts, where the integration tests run too (docs-ssh#62).
+          const child = spawn("bash", ["-c", command], {
             stdio: ["ignore", "pipe", "pipe"],
             timeout: timeoutMs,
           });

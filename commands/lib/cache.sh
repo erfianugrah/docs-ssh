@@ -39,7 +39,7 @@ _cache_evict() {
 }
 
 _run_uncached() {
-  timeout "${CMD_TIMEOUT:-60}" /bin/bash -c "$1"
+  timeout "${CMD_TIMEOUT:-60}" bash -c "$1"
 }
 
 # Returns 0 (true) if the command is safe to cache.
@@ -93,7 +93,7 @@ exec_and_cache() {
   # We can't tee and stream simultaneously in POSIX sh without process
   # substitution, so we capture first then replay.  For docs queries
   # this adds negligible latency (output is typically <100KB).
-  timeout "$_timeout" /bin/bash -c "$1" >"${_base}.out.tmp" 2>"${_base}.err.tmp"
+  timeout "$_timeout" bash -c "$1" >"${_base}.out.tmp" 2>"${_base}.err.tmp"
   _exit=$?
 
   # Filesystem full after the run: the capture may be truncated.
