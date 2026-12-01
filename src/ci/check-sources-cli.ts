@@ -9,7 +9,9 @@
  *
  * CHECK_CONCURRENCY (default 8), CHECK_TIMEOUT_S (default 300) per source;
  * a source's own deadlineMs raises its ceiling (probeTimeoutMs).
- * CHECK_STRICT=1 also fails on warnings. Failures of sources listed in
+ * CHECK_RECHECK_S (default 90; 0 = off): delay before one re-probe of every
+ * failing source (and warning, under CHECK_STRICT); the re-probe's verdict
+ * stands. CHECK_STRICT=1 also fails on warnings. Failures of sources listed in
  * TOLERATED_MISSING (src/ci/source-floors.ts) count as warnings.
  *
  * A full run (no CHECK_ONLY / CHECK_CHANGED_SINCE), or CHECK_UPSTREAM=1,
@@ -77,24 +79,46 @@ if (sources.length === 0 && !probeUpstream) {
   process.exit(0);
 }
 
+const mark = { ok: "ok  ", warn: "WARN", fail: "FAIL", tolerated: "TOL " };
+async function probe(s: (typeof sources)[number]): Promise<CheckResult> {
+  const r = await checkSource(s, probeTimeoutMs(s, timeoutMs));
+  // A known upstream block (src/ci/source-floors.ts) stays visible but
+  // does not turn every run red.
+  if (r.status !== "ok" && TOLERATED_MISSING[r.name]) {
+    r.status = "tolerated";
+    r.detail = `tolerated (${TOLERATED_MISSING[r.name]}): ${r.detail}`;
+  }
+  return r;
+}
+
 const results: CheckResult[] = [];
 let next = 0;
 async function worker(): Promise<void> {
   while (next < sources.length) {
-    const s = sources[next++];
-    const r = await checkSource(s, probeTimeoutMs(s, timeoutMs));
-    // A known upstream block (src/ci/source-floors.ts) stays visible but
-    // does not turn every run red.
-    if (r.status !== "ok" && TOLERATED_MISSING[r.name]) {
-      r.status = "tolerated";
-      r.detail = `tolerated (${TOLERATED_MISSING[r.name]}): ${r.detail}`;
-    }
+    const r = await probe(sources[next++]);
     results.push(r);
-    const mark = { ok: "ok  ", warn: "WARN", fail: "FAIL", tolerated: "TOL " }[r.status];
-    console.error(`[${results.length}/${sources.length}] ${mark} ${r.name} (${(r.ms / 1000).toFixed(1)}s) ${r.detail}`);
+    console.error(`[${results.length}/${sources.length}] ${mark[r.status]} ${r.name} (${(r.ms / 1000).toFixed(1)}s) ${r.detail}`);
   }
 }
 await Promise.all(Array.from({ length: Math.min(concurrency, sources.length) }, worker));
+
+// One delayed re-probe of every fail/warn: the in-probe retry is seconds
+// apart, and the daily run went red on a different one-off upstream blip
+// most days (429, connect timeout, a sitemap 404 during a site deploy;
+// runs 299, 309, 311). A real move fails both passes. CHECK_RECHECK_S=0
+// turns it off.
+const recheckS = Number(process.env.CHECK_RECHECK_S ?? 90);
+const flagged = results.filter((r) => r.status === "fail" || (strict && r.status === "warn"));
+if (recheckS > 0 && flagged.length > 0) {
+  console.error(`\nre-probing ${flagged.length} source(s) in ${recheckS}s: ${flagged.map((r) => r.name).join(", ")}`);
+  await new Promise((res) => setTimeout(res, recheckS * 1000));
+  for (const first of flagged) {
+    const r = await probe(sources.find((s) => s.name === first.name)!);
+    if (r.status === "ok") r.detail = `ok on re-probe (first pass ${first.status}: ${first.detail})`;
+    results[results.indexOf(first)] = r;
+    console.error(`recheck ${mark[r.status]} ${r.name} (${(r.ms / 1000).toFixed(1)}s) ${r.detail}`);
+  }
+}
 if (probeUpstream) {
   const probed = await Promise.all(
     Object.entries(UPSTREAM_ACCESS)
