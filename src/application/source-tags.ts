@@ -516,6 +516,18 @@ export const SOURCE_TAGS: Record<string, readonly string[]> = {
   "embassy-book": ["languages", "hardware"],
   "rtic-book": ["languages", "hardware"],
   "rmk-docs": ["hardware"],
+  openocd: ["hardware", "cli-tools"],
+  "gdb-manual": ["hardware", "cli-tools"],
+  "gnu-ld": ["hardware", "cli-tools"],
+  "gnu-binutils": ["hardware", "cli-tools"],
+  "llvm-tools-docs": ["hardware", "cli-tools"],
+  "sigrok-wiki": ["hardware", "cli-tools"],
+  "unicorn-docs": ["hardware", "cli-tools"],
+  "unicorn-py-src": ["hardware", "cli-tools"],
+  "capstone-docs": ["hardware", "cli-tools"],
+  "qemu-system-docs": ["hardware", "cli-tools"],
+  "renode-docs": ["hardware", "cli-tools"],
+  "openocd-nuvoton-src": ["hardware", "cli-tools"],
   "hpm-hal-src": ["hardware"],
   // -- end batch w23-cad --
 

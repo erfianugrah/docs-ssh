@@ -94,6 +94,18 @@ export const SOURCE_FLOORS: Readonly<Record<string, number>> = {
   "embassy-book": 18, // 25
   "rtic-book": 30, // 39
   "rmk-docs": 50, // 66
+  openocd: 20, // 27
+  "gdb-manual": 450, // 584
+  "gnu-ld": 65, // 87
+  "gnu-binutils": 20, // 28
+  "llvm-tools-docs": 55, // 81
+  "sigrok-wiki": 250, // 349 (wiki pages grow)
+  "unicorn-docs": 5, // 7
+  "unicorn-py-src": 15, // 21
+  "capstone-docs": 3, // 4
+  "qemu-system-docs": 40, // 52
+  "renode-docs": 40, // 53
+  "openocd-nuvoton-src": 5, // 6
   // -- end batch w23-cad --
 
   // -- batch w24-batch1 (2026-11-07; insert this batch's entries below) --
