@@ -9,6 +9,7 @@ import { DocSet, type NegotiationStats } from "../domain/DocSet.js";
 import type { DocIngestor } from "../domain/DocIngestor.js";
 import type { DocSource } from "../domain/DocSource.js";
 import { unzipSync } from "fflate";
+import { extractZipMember, safeMemberName, splitZipMember } from "./pdf-zip.js";
 import { splitLlmsFull } from "./llms-splitter.js";
 import { splitTexinfo } from "./info-splitter.js";
 import { headingToSlug, pdftotextLayout, sectionToMarkdown, splitPdfText } from "./pdf-splitter.js";
@@ -610,12 +611,23 @@ export class HttpIngestor implements DocIngestor {
     // every unreachable PDF.
     const failed: string[] = [];
     const usedDirs = new Set<string>();
+    const zipCache = new Map<string, Buffer>();
 
     for (const pdfUrl of urls) {
       console.log(`  [${source.name}]   fetching ${pdfUrl}`);
       let buffer: Buffer;
+      const zipEntry = splitZipMember(pdfUrl);
       try {
-        buffer = await fetchBufferWithRetry(pdfUrl, BULK_RETRIES, BULK_TIMEOUT, signal, headers);
+        if (zipEntry) {
+          let zipBuf = zipCache.get(zipEntry.zipUrl);
+          if (!zipBuf) {
+            zipBuf = await fetchBufferWithRetry(zipEntry.zipUrl, BULK_RETRIES, BULK_TIMEOUT, signal, headers);
+            zipCache.set(zipEntry.zipUrl, zipBuf);
+          }
+          buffer = extractZipMember(zipBuf, zipEntry.member);
+        } else {
+          buffer = await fetchBufferWithRetry(pdfUrl, BULK_RETRIES, BULK_TIMEOUT, signal, headers);
+        }
         if (buffer.subarray(0, 5).toString("latin1") !== "%PDF-") {
           throw new Error(`not a PDF (starts ${JSON.stringify(buffer.subarray(0, 16).toString("latin1"))})`);
         }
@@ -650,7 +662,10 @@ export class HttpIngestor implements DocIngestor {
         // A pinned Wayback capture cites the vendor's own URL; its last path
         // segment is the original filename either way.
         const citeUrl = waybackOriginal(pdfUrl) ?? pdfUrl;
-        const pdfBasename = pdfDirName(citeUrl, usedDirs) || source.name;
+        // A zip member is named like a PDF beside its archive.
+        const pdfBasename =
+          pdfDirName(zipEntry ? new URL(encodeURIComponent(safeMemberName(zipEntry.member)), zipEntry.zipUrl).href : citeUrl, usedDirs) ||
+          source.name;
         const title = source.pdfTitles?.[pdfUrl] ?? source.description ?? pdfBasename;
 
         const sections = splitPdfText(text, title, citeUrl);

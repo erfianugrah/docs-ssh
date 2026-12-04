@@ -528,6 +528,15 @@ export const SOURCE_TAGS: Record<string, readonly string[]> = {
   "qemu-system-docs": ["hardware", "cli-tools"],
   "renode-docs": ["hardware", "cli-tools"],
   "openocd-nuvoton-src": ["hardware", "cli-tools"],
+  "usb-20-spec": ["hardware", "standards"],
+  "linux-usb-hid": ["hardware", "standards"],
+  "tinyusb-docs": ["hardware", "standards"],
+  "hid-spec": ["hardware", "standards"],
+  "libusb-api": ["hardware", "standards"],
+  "hidapi-src": ["hardware", "standards"],
+  "usbipd-win-wiki": ["hardware", "cli-tools"],
+  "usbpcap": ["hardware", "cli-tools"],
+  "wireshark-usb-wiki": ["hardware", "cli-tools"],
   "hpm-hal-src": ["hardware"],
   // -- end batch w23-cad --
 

@@ -284,7 +284,8 @@ async function checkPdf(source: DocSource, method: string): Promise<Omit<CheckRe
   // dropping connections warned the daily run on 2-7 of 62 captures a night).
   // The nightly fetch tolerates a failed PDF and SOURCE_FLOORS catches an outage.
   const pinned = urls.filter(isPinnedCapture);
-  const live = urls.filter((u) => !isPinnedCapture(u));
+  // A zip member entry (`<zip>#<member>`, pdf-zip.ts) probes its archive once.
+  const live = [...new Set(urls.filter((u) => !isPinnedCapture(u)).map((u) => u.split("#")[0]))];
   const pinnedNote = pinned.length > 0 ? `${pinned.length} pinned capture(s) not fetched` : "";
   if (live.length === 0) {
     return { method, status: "ok", count: urls.length, detail: `${pinnedNote}; probe skipped` };

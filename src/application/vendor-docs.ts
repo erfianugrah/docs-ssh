@@ -2019,6 +2019,32 @@ export const VENDOR_DOCS: readonly VendorDoc[] = [
     url: "https://datasheets.raspberrypi.com/pico/raspberry-pi-pico-c-sdk.pdf",
     source: "raspberrypi-mcu",
   },
+
+  // ── USB-IF USB 2.0 specification package (usb.org ships one zip, no direct PDF links;
+  //    `<zip>#<member>` names a member, see src/ingestors/pdf-zip.ts). Free download. ──
+  ...(() => {
+    const zip = "https://www.usb.org/sites/default/files/usb_20_20250603.zip";
+    const row = (doc: string, title: string, member: string): VendorDoc => ({
+      vendor: "usb-if",
+      doc,
+      title,
+      rev: "usb_20_20250603 package",
+      url: `${zip}#${encodeURIComponent(member)}`,
+      source: "usb-20-spec",
+    });
+    return [
+      row("usb_20", "Universal Serial Bus Specification Revision 2.0", "usb_20.pdf"),
+      row("USB2-LPM-ECN", "USB 2.0 Link Power Management Addendum ECN", "USB2_LinkPowerMangement_ECN[final].pdf"),
+      row("USB2-LPM-Errata", "USB 2.0 LPM Errata", "USB2-LPM-Errata-final.pdf"),
+      row("IAD-ECN", "Interface Association Descriptor ECN", "InterfaceAssociationDescriptor_ecn.pdf"),
+      row("Double-Iso-IN-ECN", "USB 2.0 Double Isochronous IN ECN", "USB 2.0 Double Isochronous IN ECN.pdf"),
+      row("Phase-Locked-SOF-ECN", "USB 2.0 Phase-Locked SOFs ECN", "USB 2.0 Phase-Locked SOFs ECN.pdf"),
+      row("Suspend-Current-ECN", "Suspend Current ECN", "Suspend Current ECN.pdf"),
+      row("Connect-Timing-ECN", "Connect Timing ECN", "Connect Timing ECN.pdf"),
+      row("Unicode-ECN", "Unicode ECN", "UnicodeECN.pdf"),
+      row("TEST_MODE-ECN", "ECN for Core Spec TEST_MODE selector values", "ECN for Core Spec TEST_MODE selector values.pdf"),
+    ];
+  })(),
 ];
 
 /** The URL the build downloads for a row. */

@@ -1,6 +1,6 @@
 # docs-ssh
 
-Self-hosted SSH docs server for AI agents. Serves 488 documentation sources — including Supabase, Cloudflare, Vercel, AWS, Docker, Kubernetes, Next.js, React, PostgreSQL, Terraform, MDN, Pi, and more — plus blogs, changelogs, and OpenAPI specs as a searchable markdown filesystem over SSH. See `src/application/sources.ts` for the full list.
+Self-hosted SSH docs server for AI agents. Serves 497 documentation sources — including Supabase, Cloudflare, Vercel, AWS, Docker, Kubernetes, Next.js, React, PostgreSQL, Terraform, MDN, Pi, and more — plus blogs, changelogs, and OpenAPI specs as a searchable markdown filesystem over SSH. See `src/application/sources.ts` for the full list.
 
 ## Get started
 
@@ -134,7 +134,7 @@ The [remote MCP endpoint](#remote-mcp-claude--chatgpt-connectors) exposes these 
 
 ## Doc sources
 
-488 sources covering programming languages, frameworks, databases, cloud platforms, and developer tooling. Full canonical list lives in [`src/application/sources.ts`](src/application/sources.ts); the live server reports counts via:
+497 sources covering programming languages, frameworks, databases, cloud platforms, and developer tooling. Full canonical list lives in [`src/application/sources.ts`](src/application/sources.ts); the live server reports counts via:
 
 ```bash
 ssh -p 2222 docs@docs.erfi.io sources
@@ -144,15 +144,15 @@ Sources are fetched using the most reliable mechanism the upstream offers, in th
 
 | Mechanism | Count | Notes |
 |-----------|-------|-------|
-| **git sparse-checkout** | 269 | Clone the upstream's docs directory. Markdown direct from source (also OpenAPI dirs, SVD register maps, code). |
+| **git sparse-checkout** | 273 | Clone the upstream's docs directory. Markdown direct from source (also OpenAPI dirs, SVD register maps, code). |
 | **bulk archive** | 1 | archwiki: Arch's `arch-wiki-docs` package (`.pkg.tar.zst`). |
 | **rsync module** | 1 | Full IETF RFC corpus (~10k RFCs + BCP/FYI/IEN/STD subseries) via `rsync.rfc-editor.org::rfcs-text-only`. |
 | **`llms-full.txt`** | 19 | AI-targeted single-file dump (Cloudflare, Vercel, Next.js, Bitwarden, etc.). |
 | **OpenAPI spec** | 25 | Converted to per-endpoint-group markdown at ingestion time. |
-| **PDF / texinfo / status feed** | 11 | Vendor datasheets and manuals (`pdftotext`), GNU info manuals, incident history. |
-| **per-page HTML scrape** | 162 | Last resort - llms.txt index, toc, sitemap, rss, mediawiki, dokuwiki, URL lists. |
+| **PDF / texinfo / status feed** | 12 | Vendor datasheets and manuals (`pdftotext`), GNU info manuals, incident history. |
+| **per-page HTML scrape** | 166 | Last resort - llms.txt index, toc, sitemap, rss, mediawiki, dokuwiki, URL lists. |
 
-Counts as of 2026-12-04 (488 sources); `src/application/sources.ts` is canonical.
+Counts as of 2026-12-04 (497 sources); `src/application/sources.ts` is canonical.
 
 ### API reference sources
 

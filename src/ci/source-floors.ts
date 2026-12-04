@@ -105,6 +105,15 @@ export const SOURCE_FLOORS: Readonly<Record<string, number>> = {
   "capstone-docs": 3, // 4
   "qemu-system-docs": 40, // 52
   "renode-docs": 40, // 53
+  "usb-20-spec": 150, // 205
+  "linux-usb-hid": 65, // 87
+  "tinyusb-docs": 25, // 33
+  "hid-spec": 2,
+  "libusb-api": 4, // 6
+  "hidapi-src": 2,
+  "usbipd-win-wiki": 7, // 10
+  "usbpcap": 4,
+  "wireshark-usb-wiki": 3,
   "openocd-nuvoton-src": 5, // 6
   // -- end batch w23-cad --
 

@@ -248,6 +248,14 @@ describe("checkSource pdf sources with pinned captures", () => {
     expect(r.detail).toMatch(/1 pinned capture/);
   });
 
+  it("probes a zip once for several member entries", async () => {
+    const fetchMock = vi.fn(async () => new Response("PK", { headers: { "content-type": "application/zip" } }));
+    vi.stubGlobal("fetch", fetchMock);
+    const r = await checkSource(pdfSource(["https://example.com/s.zip#a.pdf", "https://example.com/s.zip#b.pdf"]));
+    expect(r.status).toBe("ok");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
   it("does not fetch a pdf source made entirely of pinned captures", async () => {
     const fetchMock = vi.fn(async () => new Response("x", { status: 503 }));
     vi.stubGlobal("fetch", fetchMock);
