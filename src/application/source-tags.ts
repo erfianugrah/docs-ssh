@@ -507,6 +507,15 @@ export const SOURCE_TAGS: Record<string, readonly string[]> = {
   "ncs-radio": ["hardware"],
   "nrfxlib-mpsl": ["hardware"],
   "zephyr-hw-usb-ble": ["hardware"],
+  "rust-embedded-book": ["languages", "hardware"],
+  embedonomicon: ["languages", "hardware"],
+  "rust-nomicon": ["languages"],
+  "rust-reference": ["languages"],
+  "rustc-book": ["languages"],
+  "cargo-book": ["languages"],
+  "embassy-book": ["languages", "hardware"],
+  "rtic-book": ["languages", "hardware"],
+  "rmk-docs": ["hardware"],
   "hpm-hal-src": ["hardware"],
   // -- end batch w23-cad --
 

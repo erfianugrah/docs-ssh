@@ -85,6 +85,15 @@ export const SOURCE_FLOORS: Readonly<Record<string, number>> = {
   "ncs-radio": 35, // 47
   "nrfxlib-mpsl": 35, // 49
   "zephyr-hw-usb-ble": 90, // 130
+  "rust-embedded-book": 35, // 45
+  embedonomicon: 10, // 14
+  "rust-nomicon": 50, // 64
+  "rust-reference": 95, // 121
+  "rustc-book": 130, // 169
+  "cargo-book": 75, // 99
+  "embassy-book": 18, // 25
+  "rtic-book": 30, // 39
+  "rmk-docs": 50, // 66
   // -- end batch w23-cad --
 
   // -- batch w24-batch1 (2026-11-07; insert this batch's entries below) --
