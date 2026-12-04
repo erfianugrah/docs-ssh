@@ -279,10 +279,20 @@ export function samplesStatus(samples: number, failures: number, uncounted: numb
 
 async function checkPdf(source: DocSource, method: string): Promise<Omit<CheckResult, "name" | "ms">> {
   const urls = source.discoveryUrl!.split(/\s+/).filter(Boolean);
+  // Pinned Wayback captures are immutable: like checkPages, do not turn archive
+  // availability into a health signal (the serialised queue plus archive.org
+  // dropping connections warned the daily run on 2-7 of 62 captures a night).
+  // The nightly fetch tolerates a failed PDF and SOURCE_FLOORS catches an outage.
+  const pinned = urls.filter(isPinnedCapture);
+  const live = urls.filter((u) => !isPinnedCapture(u));
+  const pinnedNote = pinned.length > 0 ? `${pinned.length} pinned capture(s) not fetched` : "";
+  if (live.length === 0) {
+    return { method, status: "ok", count: urls.length, detail: `${pinnedNote}; probe skipped` };
+  }
   const failures: string[] = [];
   const results: string[] = [];
   await Promise.all(
-    urls.map(async (u) => {
+    live.map(async (u) => {
       try {
         const res = await get(u, source, BULK_TIMEOUT);
         await res.body?.cancel();
@@ -296,13 +306,13 @@ async function checkPdf(source: DocSource, method: string): Promise<Omit<CheckRe
       }
     }),
   );
-  if (failures.length === urls.length) {
-    return { method, status: "fail", count: urls.length, detail: `all ${urls.length} PDF(s) failed: ${failures[0]}` };
+  if (failures.length === live.length) {
+    return { method, status: "fail", count: urls.length, detail: `all ${live.length} live PDF(s) failed: ${failures[0]}` };
   }
   if (failures.length > 0) {
-    return { method, status: "warn", count: urls.length, detail: `${urls.length - failures.length}/${urls.length} reachable, ${failures.length} failed: ${failures[0]}` };
+    return { method, status: "warn", count: urls.length, detail: `${live.length - failures.length}/${live.length} live reachable, ${failures.length} failed: ${failures[0]}` };
   }
-  return { method, status: "ok", count: urls.length, detail: `${urls.length} PDF(s): ${results.join(", ")}` };
+  return { method, status: "ok", count: urls.length, detail: [`${live.length} live PDF(s): ${results.join(", ")}`, pinnedNote].filter(Boolean).join("; ") };
 }
 
 async function checkPages(source: DocSource, method: string, urls: string[]): Promise<Omit<CheckResult, "name" | "ms">> {

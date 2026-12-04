@@ -239,6 +239,15 @@ export const UPSTREAM_ACCESS: Readonly<Record<string, UpstreamAccess>> = {
     evidence: "403 text/html for any UA on /components/media/ PDFs",
     fallback: "pinned Wayback capture (ANP047)",
   },
+  "wiki.freshtomato.org": {
+    status: "challenge",
+    since: "2026-12-03",
+    checked: "2026-12-04",
+    evidence:
+      "Cloudflare managed challenge: HTTP 403 cf-mitigated: challenge for the fetcher UA and a browser UA, from the build runner and the dev box (run 327); HTTP 525 on 2026-12-03 while it was being put in place; answered 200 on 2026-12-02",
+    fallback: "freshtomato pins one Wayback capture per content page (freshtomato-captures.ts, 187 pages, newest 2026-08)",
+    probe: "https://wiki.freshtomato.org/doku.php?do=index",
+  },
   "www.monolithicpower.com": {
     status: "challenge",
     since: "2026-12-01",

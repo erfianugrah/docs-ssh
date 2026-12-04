@@ -1,6 +1,7 @@
 import { DocSource } from "../domain/DocSource.js";
 import { lexicanumPublicUrl, win32ApiPublicUrl, win32DocsPublicUrl, windowsDriversPublicUrl, windowsDdiPublicUrl } from "./public-urls.js";
 import { vendorPdfFields } from "./vendor-docs.js";
+import { FRESHTOMATO_CAPTURES } from "./freshtomato-captures.js";
 
 // Browser User-Agent for the few government legislation sites that
 // block non-browser UAs at the WAF/TLS layer (verified: planalto.gov.br
@@ -2124,17 +2125,24 @@ export const SOURCES: readonly DocSource[] = [
 
   // FreshTomato Wiki - DokuWiki with doku.php PATH_INFO URLs. Original
   // Tomato docs (polarcloud.com) are dead; FreshTomato is the
-  // maintained fork. Index tree is nearly flat (4 namespaces); drop
-  // DokuWiki boilerplate namespaces.
+  // maintained fork. wiki.freshtomato.org answers every client with a
+  // Cloudflare managed challenge since 2026-12-03 (upstream-access.ts), so
+  // the source is pinned Wayback captures, one per content page (same
+  // approach as the rhel9 sources: pageConcurrency 1, 30-day refetch floor).
+  // When the block lifts, go back to discovery: "dokuwiki" with
+  // discoveryUrl https://wiki.freshtomato.org/doku.php?do=index and
+  // urlExclude "doku\\.php/(playground|wiki)/".
   new DocSource({
     name: "freshtomato",
     type: "http",
     url: "https://wiki.freshtomato.org/doku.php/",
     format: "html",
-    discovery: "dokuwiki",
-    discoveryUrl: "https://wiki.freshtomato.org/doku.php?do=index",
-    urlPattern: "wiki\\.freshtomato\\.org/doku\\.php/",
-    urlExclude: "doku\\.php/(playground|wiki)/",
+    discovery: "none",
+    urls: FRESHTOMATO_CAPTURES,
+    htmlContentClass: "page",
+    pageConcurrency: 1,
+    deadlineMs: 1_800_000,
+    minRefetchSeconds: 30 * 86400,
   }),
 
   // Turris user docs - CZ.NIC's OpenWrt-based router line (Omnia, MOX).
@@ -5074,14 +5082,17 @@ export const SOURCES: readonly DocSource[] = [
     rootPath: "articles",
   }),
 
-  // Azure Kubernetes Service — lives in its own repo.
+  // Azure Kubernetes Service. MicrosoftDocs/azure-aks-docs went 404 on
+  // 2026-11-25 (docs-ssh#61), so this walks learn.microsoft.com's sidebar
+  // toc.json like azure-key-vault; pages answer `Accept: text/markdown`.
   new DocSource({
     name: "azure-aks",
-    type: "git",
-    url: "https://github.com/MicrosoftDocs/azure-aks-docs",
-    format: "markdown",
-    paths: ["articles/aks"],
-    rootPath: "articles/aks",
+    type: "http",
+    url: "https://learn.microsoft.com/en-us/azure/aks/",
+    format: "html",
+    discovery: "mslearn",
+    discoveryUrl: "https://learn.microsoft.com/en-us/azure/aks/toc.json",
+    pageConcurrency: 6,
   }),
 
   // Azure Virtual Machines + Container Instances — azure-compute-docs repo.

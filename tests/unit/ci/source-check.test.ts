@@ -223,6 +223,40 @@ describe("checkSource archived pages", () => {
   });
 });
 
+describe("checkSource pdf sources with pinned captures", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  const pdfSource = (urls: string[]) =>
+    new DocSource({
+      name: "pdfs",
+      type: "http",
+      format: "pdf",
+      url: "https://example.com/",
+      discovery: "pdf",
+      discoveryUrl: urls.join(" "),
+    });
+
+  it("probes live PDFs only, not pinned Wayback captures", async () => {
+    const fetchMock = vi.fn(async () => new Response("%PDF", { headers: { "content-type": "application/pdf" } }));
+    vi.stubGlobal("fetch", fetchMock);
+    const r = await checkSource(
+      pdfSource(["https://example.com/a.pdf", "https://web.archive.org/web/20240701194425id_/https://example.com/b.pdf"]),
+    );
+    expect(r.status).toBe("ok");
+    expect(r.count).toBe(2);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(r.detail).toMatch(/1 pinned capture/);
+  });
+
+  it("does not fetch a pdf source made entirely of pinned captures", async () => {
+    const fetchMock = vi.fn(async () => new Response("x", { status: 503 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const r = await checkSource(pdfSource(["https://web.archive.org/web/20240701194425id_/https://example.com/b.pdf"]));
+    expect(r.status).toBe("ok");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
 describe("checkUpstream", () => {
   afterEach(() => vi.unstubAllGlobals());
   const base = { since: "2026-11-01", checked: "2026-11-22", evidence: "e", fallback: "f" };
