@@ -630,6 +630,82 @@ export const SOURCES: readonly DocSource[] = [
     description: "RMK Rust keyboard firmware docs: configuration, features, migration",
   }),
 
+  // Architecture references (docs-ssh#44, docs-ssh#41): RISC-V specs (CC-BY-4.0,
+  // AsciiDoc source as fenced text), CMSIS 6 docs (Apache-2.0) and the nrfx
+  // drivers the nRF firmware is audited against (BSD-3-Clause). Arm's own
+  // architecture PDFs (ARMv7-M ARM, Cortex-M TRMs, ADIv5) are not mirrored: no
+  // free-download redistribution terms were found (docs-ssh#44).
+  new DocSource({
+    name: "riscv-isa-manual",
+    type: "git",
+    url: "https://github.com/riscv/riscv-isa-manual",
+    format: "txt",
+    txtExtensions: ["adoc"],
+    paths: ["src"],
+    tags: ["hardware", "standards"],
+    description: "RISC-V ISA manual (unprivileged and privileged), AsciiDoc source",
+  }),
+  new DocSource({
+    name: "riscv-debug-spec",
+    type: "git",
+    url: "https://github.com/riscv/riscv-debug-spec",
+    format: "txt",
+    txtExtensions: ["adoc"],
+    paths: [
+      "preface.adoc",
+      "introduction.adoc",
+      "overview.adoc",
+      "debug_module.adoc",
+      "dtm.adoc",
+      "jtagdtm.adoc",
+      "Sdext.adoc",
+      "Sdtrig.adoc",
+      "debugger_implementation.adoc",
+      "implementations.adoc",
+      "future.adoc",
+    ],
+    tags: ["hardware", "standards"],
+    description: "RISC-V External Debug Support spec (debug module, DTM, triggers), AsciiDoc source",
+  }),
+  new DocSource({
+    name: "riscv-psabi",
+    type: "git",
+    url: "https://github.com/riscv-non-isa/riscv-elf-psabi-doc",
+    format: "txt",
+    txtExtensions: ["adoc", "md"],
+    paths: [
+      "README.md",
+      "introduction.adoc",
+      "riscv-abi.adoc",
+      "riscv-cc.adoc",
+      "riscv-elf.adoc",
+      "riscv-dwarf.adoc",
+      "riscv-atomic.adoc",
+      "riscv-rtabi.adoc",
+    ],
+    tags: ["hardware", "standards"],
+    description: "RISC-V ELF psABI: calling convention, relocations, gp, DWARF, atomics",
+  }),
+  new DocSource({
+    name: "cmsis-docs",
+    type: "git",
+    url: "https://github.com/ARM-software/CMSIS_6",
+    format: "markdown",
+    paths: ["CMSIS/Documentation", "README.md"],
+    tags: ["hardware", "standards"],
+    description: "CMSIS 6 documentation sources: Core, CMSIS-DAP, RTOS, drivers",
+  }),
+  new DocSource({
+    name: "nrfx-src",
+    type: "git",
+    url: "https://github.com/NordicSemiconductor/nrfx",
+    format: "txt",
+    txtExtensions: ["c", "h", "md", "dox"],
+    paths: ["drivers/src", "drivers/include", "hal", "doc", "README.md", "CHANGELOG.md"],
+    tags: ["hardware"],
+    description: "nrfx drivers and HAL source (BSD-3-Clause), per-chip doc pages, errata list, migration guide",
+  }),
+
   // Debug, emulation and reverse-engineering tool docs (docs-ssh#49): SWD work,
   // the Unicorn-based firmware simulators, linker scripts and image inspection.
   // GNU manuals are split-node makeinfo HTML (toc discovery over the index page).

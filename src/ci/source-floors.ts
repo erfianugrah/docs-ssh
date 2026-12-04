@@ -106,6 +106,11 @@ export const SOURCE_FLOORS: Readonly<Record<string, number>> = {
   "qemu-system-docs": 40, // 52
   "renode-docs": 40, // 53
   "usb-20-spec": 150, // 205
+  "riscv-isa-manual": 160, // 218
+  "riscv-debug-spec": 8, // 11
+  "riscv-psabi": 6, // 8
+  "cmsis-docs": 30, // 43
+  "nrfx-src": 190, // 260
   "linux-usb-hid": 65, // 87
   "tinyusb-docs": 25, // 33
   "hid-spec": 2,
