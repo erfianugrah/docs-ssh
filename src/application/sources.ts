@@ -5773,6 +5773,65 @@ export const SOURCES: readonly DocSource[] = [
     description: "pico-sdk C source and headers (rp2_common hardware_*/pico_* libraries, common utilities)",
   }),
 
+  // nRF Connect SDK / Zephyr radio and USB reference (docs-ssh#42): adjacent
+  // to the nRF52 radio work (ESB, MPSL timeslots, radio test, Gazell, USB), not
+  // shipped code. The NCS and Zephyr RST trees use many Sphinx extensions
+  // (the rst converter is not attempted on them), so the subset is served as
+  // fenced text: reStructuredText plus the ESB and radio_test C sources.
+  // sdk-nrf and sdk-nrfxlib are Nordic-5-Clause (source redistribution allowed),
+  // Zephyr is Apache-2.0. The Bluetooth Core Specification is not mirrored: SIG
+  // downloads are click-through licensed (see docs-ssh#42).
+  new DocSource({
+    name: "ncs-radio",
+    type: "git",
+    url: "https://github.com/nrfconnect/sdk-nrf",
+    format: "txt",
+    txtExtensions: ["rst", "c", "h"],
+    paths: [
+      "doc/nrf/protocols/esb",
+      "doc/nrf/protocols/gazell",
+      "doc/nrf/libraries/mpsl",
+      "doc/nrf/libraries/others/esb.rst",
+      "doc/nrf/samples/esb.rst",
+      "include/esb.h",
+      "subsys/esb",
+      "samples/esb",
+      "samples/peripheral/radio_test",
+    ],
+    tags: ["hardware"],
+    description: "nRF Connect SDK radio subset: ESB and Gazell protocol docs, MPSL library docs, ESB library and samples source, radio_test sample",
+  }),
+  new DocSource({
+    name: "nrfxlib-mpsl",
+    type: "git",
+    url: "https://github.com/nrfconnect/sdk-nrfxlib",
+    format: "txt",
+    txtExtensions: ["rst", "h"],
+    paths: ["mpsl"],
+    tags: ["hardware"],
+    description: "nrfxlib MPSL (multiprotocol service layer): timeslot, clock, radio notification, FEM, TX power docs and headers",
+  }),
+  new DocSource({
+    name: "zephyr-hw-usb-ble",
+    type: "git",
+    url: "https://github.com/zephyrproject-rtos/zephyr",
+    format: "txt",
+    txtExtensions: ["rst"],
+    paths: [
+      "doc/hardware/peripherals",
+      "doc/hardware/pinctrl",
+      "doc/services/connectivity/usb",
+      "doc/services/connectivity/bluetooth/bluetooth-arch.rst",
+      "doc/services/connectivity/bluetooth/bluetooth-ctlr-arch.rst",
+      "doc/services/connectivity/bluetooth/bluetooth-le-host.rst",
+      "doc/services/connectivity/bluetooth/features.rst",
+      "doc/services/connectivity/bluetooth/api/controller.rst",
+      "doc/services/connectivity/bluetooth/api/hci_drivers.rst",
+    ],
+    tags: ["hardware"],
+    description: "Zephyr docs subset: hardware peripherals, pinctrl, USB device/host stack, Bluetooth architecture and controller",
+  }),
+
   // HPMicro (docs-ssh#51): hpm_sdk Sphinx docs (RST) and the Rust HAL.
   new DocSource({
     name: "hpm-sdk",

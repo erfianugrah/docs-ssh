@@ -504,6 +504,9 @@ export const SOURCE_TAGS: Record<string, readonly string[]> = {
   "raspberrypi-documentation": ["hardware"],
   "pico-sdk-src": ["hardware"],
   "hpm-sdk": ["hardware"],
+  "ncs-radio": ["hardware"],
+  "nrfxlib-mpsl": ["hardware"],
+  "zephyr-hw-usb-ble": ["hardware"],
   "hpm-hal-src": ["hardware"],
   // -- end batch w23-cad --
 

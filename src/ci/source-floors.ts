@@ -82,6 +82,9 @@ export const SOURCE_FLOORS: Readonly<Record<string, number>> = {
   "pico-sdk-src": 300, // 402
   "hpm-sdk": 3, // 4
   "hpm-hal-src": 100, // 142
+  "ncs-radio": 35, // 47
+  "nrfxlib-mpsl": 35, // 49
+  "zephyr-hw-usb-ble": 90, // 130
   // -- end batch w23-cad --
 
   // -- batch w24-batch1 (2026-11-07; insert this batch's entries below) --
