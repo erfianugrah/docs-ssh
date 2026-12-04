@@ -85,6 +85,14 @@ export const VENDOR_DOCS: readonly VendorDoc[] = [
     source: "at32f405",
     vendorRepo: "artery/at32f405/AN0185_OTGHS_CN_V2.0.0.pdf",
   },
+  {
+    vendor: "artery",
+    doc: "ES0011",
+    title: "AT32F402/405 Errata Sheet",
+    rev: "V2.0.2",
+    url: "https://www.arterychip.com/download/Errata/ES0011_AT32F402_405_Errata_Sheet_V2.0.2_EN.pdf",
+    source: "at32f405",
+  },
 
   // ── WCH (wch.cn product pages are JS SPAs with no direct PDF URLs) ──
   {
@@ -1968,6 +1976,48 @@ export const VENDOR_DOCS: readonly VendorDoc[] = [
     rev: "V1.8",
     url: "https://ch32-riscv-ug.github.io/CH32H417/datasheet_en/CH32H417RM.PDF",
     source: "mcu-datasheets",
+  },
+
+  // ── Raspberry Pi (datasheets.raspberrypi.com, free downloads; revisions as built 2026-12-04) ──
+  {
+    vendor: "rpi",
+    doc: "rp2040-datasheet",
+    title: "RP2040 Datasheet",
+    rev: "Release 13",
+    url: "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf",
+    source: "raspberrypi-mcu",
+  },
+  {
+    vendor: "rpi",
+    doc: "rp2350-datasheet",
+    title: "RP2350 Datasheet",
+    rev: "Release 9",
+    url: "https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf",
+    source: "raspberrypi-mcu",
+  },
+  {
+    vendor: "rpi",
+    doc: "hardware-design-with-rp2040",
+    title: "Hardware design with RP2040",
+    rev: "Release 2",
+    url: "https://datasheets.raspberrypi.com/rp2040/hardware-design-with-rp2040.pdf",
+    source: "raspberrypi-mcu",
+  },
+  {
+    vendor: "rpi",
+    doc: "hardware-design-with-rp2350",
+    title: "Hardware design with RP2350",
+    rev: "Release 3",
+    url: "https://datasheets.raspberrypi.com/rp2350/hardware-design-with-rp2350.pdf",
+    source: "raspberrypi-mcu",
+  },
+  {
+    vendor: "rpi",
+    doc: "raspberry-pi-pico-c-sdk",
+    title: "Raspberry Pi Pico-series C/C++ SDK",
+    rev: "build ea68919",
+    url: "https://datasheets.raspberrypi.com/pico/raspberry-pi-pico-c-sdk.pdf",
+    source: "raspberrypi-mcu",
   },
 ];
 

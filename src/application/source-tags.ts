@@ -500,6 +500,11 @@ export const SOURCE_TAGS: Record<string, readonly string[]> = {
   "kicad-jlcpcb-tools": ["hardware", "pcb"],
   easyeda2kicad: ["hardware", "pcb"],
   klc: ["hardware", "pcb"],
+  "raspberrypi-mcu": ["hardware"],
+  "raspberrypi-documentation": ["hardware"],
+  "pico-sdk-src": ["hardware"],
+  "hpm-sdk": ["hardware"],
+  "hpm-hal-src": ["hardware"],
   // -- end batch w23-cad --
 
   // -- batch w24-batch1 (2026-11-07; insert this batch's entries below) --

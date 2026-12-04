@@ -5737,6 +5737,64 @@ export const SOURCES: readonly DocSource[] = [
     description: "KiCad Library Conventions: symbol, footprint and 3D model rules (AsciiDoc source)",
   }),
 
+  // Raspberry Pi RP2040/RP2350 (docs-ssh#51). Free datasheets from
+  // datasheets.raspberrypi.com (vendor-docs.ts rows), the SDK's Pico C/C++ SDK
+  // manual included; the repo's AsciiDoc (Jekyll, not Antora) is served as fenced
+  // text from the microcontrollers tree (pico-series, RP2040/RP2350 chips,
+  // debug probe, C SDK, MicroPython).
+  new DocSource({
+    name: "raspberrypi-mcu",
+    type: "http",
+    url: "https://datasheets.raspberrypi.com/",
+    format: "pdf",
+    discovery: "pdf",
+    ...vendorPdfFields("raspberrypi-mcu"),
+    description: "Raspberry Pi RP2040 and RP2350 datasheets, hardware design guides, Pico C/C++ SDK manual",
+    tags: ["hardware"],
+  }),
+  new DocSource({
+    name: "raspberrypi-documentation",
+    type: "git",
+    url: "https://github.com/raspberrypi/documentation",
+    format: "txt",
+    txtExtensions: ["adoc"],
+    paths: ["documentation/asciidoc/microcontrollers"],
+    tags: ["hardware"],
+    description: "raspberrypi/documentation microcontrollers tree (AsciiDoc source, CC-BY-SA): Pico series, RP2040/RP2350, Debug Probe, C SDK, MicroPython",
+  }),
+  new DocSource({
+    name: "pico-sdk-src",
+    type: "git",
+    url: "https://github.com/raspberrypi/pico-sdk",
+    format: "txt",
+    txtExtensions: ["c", "h", "md"],
+    paths: ["src/rp2_common", "src/common", "README.md"],
+    tags: ["hardware"],
+    description: "pico-sdk C source and headers (rp2_common hardware_*/pico_* libraries, common utilities)",
+  }),
+
+  // HPMicro (docs-ssh#51): hpm_sdk Sphinx docs (RST) and the Rust HAL.
+  new DocSource({
+    name: "hpm-sdk",
+    type: "git",
+    url: "https://github.com/hpmicro/hpm_sdk",
+    format: "rst",
+    paths: ["docs/en"],
+    rootPath: "docs/en",
+    tags: ["hardware"],
+    description: "HPMicro hpm_sdk documentation (get started, CMake guide, API)",
+  }),
+  new DocSource({
+    name: "hpm-hal-src",
+    type: "git",
+    url: "https://github.com/hpmicro/hpm-hal",
+    format: "txt",
+    txtExtensions: ["rs", "md"],
+    paths: ["src", "examples", "README.md"],
+    tags: ["hardware"],
+    description: "hpm-hal Rust HAL source and examples for HPMicro RISC-V MCUs (HPM5300/6000)",
+  }),
+
   // PlatformIO: embedded build system for the keyboard firmware.
   // Sphinx sphinx_rtd_theme; deep projectconf (platformio.ini options)
   // and core/userguide (pio CLI) trees need tocDepth 3. Restrict to the
@@ -6264,7 +6322,7 @@ export const SOURCES: readonly DocSource[] = [
     tags: ["hardware", "standards"],
   }),
 
-  // Artery AT32F405 Datasheet + Reference Manual + OTGHS Application Note
+  // Artery AT32F405 Datasheet + Reference Manual + OTGHS Application Note + Errata Sheet
   // (the Chinese RM duplicates the English one and is left out). PDF list in
   // vendor-docs.ts (DS V2.03 + RM V2.02 since 2026-11-22, the newest English
   // revisions that day; arterychip.com is Artery's current download host).
@@ -6277,7 +6335,7 @@ export const SOURCES: readonly DocSource[] = [
     format: "pdf",
     discovery: "pdf",
     ...vendorPdfFields("at32f405"),
-    description: "Artery AT32F405 Datasheet + Reference Manual + OTGHS Application Note",
+    description: "Artery AT32F405 Datasheet + Reference Manual + OTGHS Application Note + Errata Sheet",
     tags: ["hardware"],
     userAgent: BROWSER_UA,
   }),

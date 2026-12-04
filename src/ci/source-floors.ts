@@ -77,6 +77,11 @@ export const SOURCE_FLOORS: Readonly<Record<string, number>> = {
   "kicad-jlcpcb-tools": 5, // 8
   easyeda2kicad: 3, // 4
   klc: 80, // 111
+  "raspberrypi-mcu": 240, // 338 sections from 5 PDFs on 2026-12-04
+  "raspberrypi-documentation": 18, // 25
+  "pico-sdk-src": 300, // 402
+  "hpm-sdk": 3, // 4
+  "hpm-hal-src": 100, // 142
   // -- end batch w23-cad --
 
   // -- batch w24-batch1 (2026-11-07; insert this batch's entries below) --
