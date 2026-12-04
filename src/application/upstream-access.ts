@@ -248,6 +248,14 @@ export const UPSTREAM_ACCESS: Readonly<Record<string, UpstreamAccess>> = {
     fallback: "freshtomato pins one Wayback capture per content page (freshtomato-captures.ts, 187 pages, newest 2026-08)",
     probe: "https://wiki.freshtomato.org/doku.php?do=index",
   },
+  "klc.kicad.org": {
+    status: "challenge",
+    since: "2026-12-04",
+    checked: "2026-12-04",
+    evidence: "Cloudflare managed challenge: HTTP 403 cf-mitigated: challenge for every path (page, sitemap.xml), from the build runner and the dev box",
+    fallback: "klc reads the Hugo AsciiDoc source from gitlab.com/kicad/libraries/klc (txt) and maps [url] to klc.kicad.org pages",
+    probe: "https://klc.kicad.org/footprint/f1/f1.1/",
+  },
   "www.monolithicpower.com": {
     status: "challenge",
     since: "2026-12-01",

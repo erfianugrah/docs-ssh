@@ -1,5 +1,5 @@
 import { DocSource } from "../domain/DocSource.js";
-import { lexicanumPublicUrl, win32ApiPublicUrl, win32DocsPublicUrl, windowsDriversPublicUrl, windowsDdiPublicUrl } from "./public-urls.js";
+import { klcPublicUrl, lexicanumPublicUrl, win32ApiPublicUrl, win32DocsPublicUrl, windowsDriversPublicUrl, windowsDdiPublicUrl } from "./public-urls.js";
 import { vendorPdfFields } from "./vendor-docs.js";
 import { FRESHTOMATO_CAPTURES } from "./freshtomato-captures.js";
 
@@ -5672,6 +5672,69 @@ export const SOURCES: readonly DocSource[] = [
     paths: ["Generic", "JLCPCB", "PCBWay", "capabilities"],
     tags: ["hardware", "pcb"],
     description: "kicad-druid .kicad_dru rule files (JLCPCB, PCBWay, generic) + capability TOML",
+  }),
+
+  // PCB tooling docs (docs-ssh#52). All git, markdown straight from the repos.
+  // KiKit (MIT): panelization, fabrication export, CLI reference.
+  new DocSource({
+    name: "kikit",
+    type: "git",
+    url: "https://github.com/yaqwsx/KiKit",
+    format: "markdown",
+    paths: ["docs", "README.md"],
+    tags: ["hardware", "pcb"],
+    description: "KiKit: KiCad panelization and fabrication export docs",
+  }),
+
+  // KiBot (AGPL-3.0): KiCad automation (outputs, preflights, filters).
+  new DocSource({
+    name: "kibot",
+    type: "git",
+    url: "https://github.com/INTI-CMNB/KiBot",
+    format: "markdown",
+    paths: ["docs", "README.md"],
+    tags: ["hardware", "pcb"],
+    description: "KiBot: KiCad automation docs (outputs, preflights, configuration)",
+  }),
+
+  // kicad-jlcpcb-tools (MIT): JLCPCB part assignment, rotation/position
+  // corrections and fabrication export plugin.
+  new DocSource({
+    name: "kicad-jlcpcb-tools",
+    type: "git",
+    url: "https://github.com/Bouni/kicad-jlcpcb-tools",
+    format: "markdown",
+    paths: ["README.md", "CORRECTIONS.md", "HOOKS.md", "docs"],
+    tags: ["hardware", "pcb"],
+    description: "kicad-jlcpcb-tools: JLCPCB parts, rotation corrections, hooks",
+  }),
+
+  // easyeda2kicad.py (AGPL-3.0): LCSC/EasyEDA symbol, footprint and 3D model import.
+  new DocSource({
+    name: "easyeda2kicad",
+    type: "git",
+    url: "https://github.com/uPesy/easyeda2kicad.py",
+    format: "markdown",
+    paths: ["README.md", "docs"],
+    tags: ["hardware", "pcb"],
+    description: "easyeda2kicad.py: LCSC/EasyEDA to KiCad converter docs",
+  }),
+
+  // KiCad Library Conventions (klc.kicad.org, GitLab kicad/libraries/klc,
+  // CC-BY-SA/GPL): courtyard, pad and footprint rules. The live site is behind a
+  // Cloudflare challenge (upstream-access.ts), so the Hugo AsciiDoc pages are
+  // served from the repo as fenced text; klcPublicUrl() maps each back to its
+  // klc.kicad.org page for [url].
+  new DocSource({
+    name: "klc",
+    type: "git",
+    url: "https://gitlab.com/kicad/libraries/klc",
+    format: "txt",
+    txtExtensions: ["adoc"],
+    paths: ["content"],
+    publicUrl: klcPublicUrl,
+    tags: ["hardware", "pcb"],
+    description: "KiCad Library Conventions: symbol, footprint and 3D model rules (AsciiDoc source)",
   }),
 
   // PlatformIO: embedded build system for the keyboard firmware.

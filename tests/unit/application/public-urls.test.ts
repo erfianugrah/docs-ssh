@@ -5,6 +5,7 @@ import {
   win32DocsPublicUrl,
   windowsDriversPublicUrl,
   windowsDdiPublicUrl,
+  klcPublicUrl,
 } from "../../../src/application/public-urls.js";
 
 describe("lexicanumPublicUrl (erfi-technical-blog)", () => {
@@ -131,5 +132,21 @@ describe("windowsDdiPublicUrl (MicrosoftDocs/windows-driver-docs-ddi)", () => {
   it("returns undefined for paths outside wdk-ddi-src/content/", () => {
     expect(windowsDdiPublicUrl("README.md")).toBeUndefined();
     expect(windowsDdiPublicUrl("wdk-ddi-src/index.md")).toBeUndefined();
+  });
+});
+describe("klcPublicUrl (KiCad Library Conventions)", () => {
+  it("maps a rule page to its lowercased Hugo URL", () => {
+    expect(klcPublicUrl("content/footprint/F1/F1.1.adoc")).toBe("https://klc.kicad.org/footprint/f1/f1.1/");
+    expect(klcPublicUrl("content/general/G1/G1.1.adoc")).toBe("https://klc.kicad.org/general/g1/g1.1/");
+  });
+
+  it("maps _index.adoc to its directory", () => {
+    expect(klcPublicUrl("content/general/G1/_index.adoc")).toBe("https://klc.kicad.org/general/g1/");
+    expect(klcPublicUrl("content/_index.adoc")).toBe("https://klc.kicad.org/");
+  });
+
+  it("returns undefined outside content/ or for other extensions", () => {
+    expect(klcPublicUrl("README.adoc")).toBeUndefined();
+    expect(klcPublicUrl("content/general/G1/pic.png")).toBeUndefined();
   });
 });

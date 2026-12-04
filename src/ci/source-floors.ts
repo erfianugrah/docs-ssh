@@ -72,6 +72,11 @@ export const SOURCE_FLOORS: Readonly<Record<string, number>> = {
   "scikit-rf": 70,    // 114 pages since discovery reads the section indexes (2026-11-21)
   pyvista: 600,
   "kicad-druid-src": 10,
+  kikit: 20, // 30 pages on 2026-12-04
+  kibot: 9, // 13
+  "kicad-jlcpcb-tools": 5, // 8
+  easyeda2kicad: 3, // 4
+  klc: 80, // 111
   // -- end batch w23-cad --
 
   // -- batch w24-batch1 (2026-11-07; insert this batch's entries below) --

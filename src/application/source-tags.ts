@@ -495,6 +495,11 @@ export const SOURCE_TAGS: Record<string, readonly string[]> = {
   "scikit-rf": ["hardware", "languages"],
   pyvista: ["hardware", "languages"],
   "kicad-druid-src": ["hardware", "pcb"],
+  kikit: ["hardware", "pcb"],
+  kibot: ["hardware", "pcb"],
+  "kicad-jlcpcb-tools": ["hardware", "pcb"],
+  easyeda2kicad: ["hardware", "pcb"],
+  klc: ["hardware", "pcb"],
   // -- end batch w23-cad --
 
   // -- batch w24-batch1 (2026-11-07; insert this batch's entries below) --

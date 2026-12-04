@@ -106,3 +106,20 @@ export function windowsDdiPublicUrl(repoRelPath: string): string | undefined {
   rel = rel.replace(/\.md$/i, "");
   return `${LEARN_BASE}/windows-hardware/drivers/ddi/${rel.toLowerCase()}`;
 }
+/**
+ * klc (KiCad Library Conventions, gitlab.com/kicad/libraries/klc). Hugo site,
+ * repo paths `content/<section>/<rule>/<page>.adoc`, `_index.adoc` = the
+ * directory. Public: https://klc.kicad.org/<section>/<rule>/<page>/ (Hugo
+ * lowercases). Verified 2026-12-04 via Wayback captures of
+ * /footprint/f1/f1.1/ and /general/g1/ (200); the live host is behind a
+ * Cloudflare challenge (upstream-access.ts).
+ */
+export function klcPublicUrl(repoRelPath: string): string | undefined {
+  const prefix = "content/";
+  const p = repoRelPath.replace(/\\/g, "/");
+  if (!p.startsWith(prefix) || !/\.adoc$/i.test(p)) return undefined;
+  let slug = p.slice(prefix.length).replace(/\.adoc$/i, "");
+  slug = slug.replace(/(^|\/)_index$/i, "$1").replace(/\/+$/, "");
+  const lower = slug.toLowerCase();
+  return lower === "" ? "https://klc.kicad.org/" : `https://klc.kicad.org/${lower}/`;
+}
