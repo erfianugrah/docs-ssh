@@ -291,6 +291,15 @@ export const VENDOR_DOCS: readonly VendorDoc[] = [
     vendorRepo: "3peak/tpc512x-ds-ba20241107a1.pdf",
   },
 
+  // ── LUTE (1206L resettable PPTC fuses) ──────────────────────────
+  {
+    vendor: "lute",
+    doc: "LUTE_PTC_Datasheet-for-1206L_26_7_2",
+    title: "1206L Series Surface Mount Resettable PPTC Devices",
+    url: "https://www.lutefuse.com/wp-content/uploads/2026/07/LUTE_PTC_Datasheet-for-1206L_26_7_2.pdf",
+    vendorRepo: "lute/1206l.pdf",
+  },
+
   // ── USB-IF ─────────────────────────────────────────────────────
   {
     vendor: "usb-if",
