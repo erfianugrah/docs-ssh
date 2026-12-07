@@ -19,7 +19,7 @@ services:
       resources:
         limits:
           cpus: "2"
-          memory: 512M
+          memory: 768M   # 30d peak 480M of 512M (2026-12-08)
     logging:
       driver: json-file
       options:
