@@ -56,7 +56,7 @@ COPY src/shared/source-suggest.ts ./src/shared/
 RUN bun build --compile src/mcp/main.ts --outfile /docs-mcp
 
 # ─── Stage 2: SSH server ──────────────────────────────────────────────────────
-FROM alpine:3.24
+FROM alpine:3.25
 
 # Link GHCR package to the repository so GITHUB_TOKEN gets write access
 LABEL org.opencontainers.image.source=https://github.com/erfianugrah/docs-ssh
