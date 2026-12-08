@@ -1987,6 +1987,18 @@ export const VENDOR_DOCS: readonly VendorDoc[] = [
     source: "mcu-datasheets",
   },
 
+  // ── Nordic (docs.nordicsemi.com is blocked; the PDF came from the owner's browser on 2026-12-09,
+  //    docs-ssh#41; the bundle page is the vendor URL, the PDF's own URL was not recorded) ──
+  {
+    vendor: "nordic",
+    doc: "4413_510",
+    title: "nRF52840 Revision 2 Errata",
+    rev: "v1.8",
+    url: "https://docs.nordicsemi.com/r/bundle/errata_nrf52840_rev2",
+    fetch: "https://web.archive.org/web/20260618180501id_/https://docs.nordicsemi.com/r/bundle/errata_nrf52840_rev2",
+    vendorRepo: "nordic/nrf52840/nRF52840_Rev_2_Errata_v1.8.pdf",
+  },
+
   // ── Raspberry Pi (datasheets.raspberrypi.com, free downloads; revisions as built 2026-12-04) ──
   {
     vendor: "rpi",
