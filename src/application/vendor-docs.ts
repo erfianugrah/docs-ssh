@@ -1998,6 +1998,15 @@ export const VENDOR_DOCS: readonly VendorDoc[] = [
     fetch: "https://web.archive.org/web/20260618180501id_/https://docs.nordicsemi.com/r/bundle/errata_nrf52840_rev2",
     vendorRepo: "nordic/nrf52840/nRF52840_Rev_2_Errata_v1.8.pdf",
   },
+  {
+    vendor: "nordic",
+    doc: "4463_135",
+    title: "nRF52820 Revision 2 Errata",
+    rev: "v1.5",
+    url: "https://docs.nordicsemi.com/r/bundle/errata_nrf52820_rev2",
+    fetch: "https://web.archive.org/web/20260618171955id_/https://docs.nordicsemi.com/r/bundle/errata_nrf52820_rev2",
+    vendorRepo: "nordic/nrf52820/nRF52820_Rev_2_Errata_v1.5.pdf",
+  },
 
   // ── Raspberry Pi (datasheets.raspberrypi.com, free downloads; revisions as built 2026-12-04) ──
   {
