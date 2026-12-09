@@ -191,6 +191,19 @@ export const VENDOR_DOCS: readonly VendorDoc[] = [
     url: "https://www.st.com/resource/en/user_manual/um3289-discovery-kit-with-stm32h7s7l8-mcu-stmicroelectronics.pdf",
     vendorRepo: "st/boards/um3289-discovery-kit-with-stm32h7s7l8-mcu-stmicroelectronics.pdf",
   },
+  // Keyboard controller rev 2c SPI signal integrity (2026-12-09): the H7 IBIS
+  // package (a zip of .ibs files, the H7R3V8 LQFP-100 among them) for the GPIO
+  // driver corners. st.com did not answer from the build host that day, so the
+  // pinned capture below.
+  {
+    vendor: "st",
+    doc: "stm32h7_ibis",
+    title: "STM32H7 IBIS models",
+    rev: "V5.0",
+    url: "https://www.st.com/resource/en/ibis_model/stm32h7_ibis.zip",
+    fetch: "https://web.archive.org/web/20250911224858id_/https://www.st.com/resource/en/ibis_model/stm32h7_ibis.zip",
+    vendorRepo: "st/stm32h7rs/stm32h7-ibis-v5.0.zip",
+  },
   // Keyboard controller rev 2 follow-up (2026-11-25): boot-mode and USB-C
   // application notes plus the H7 SVD package (a zip, not a PDF; provenance
   // only). Captures are the newest of each st.com URL, gunzipped sha256
