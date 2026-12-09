@@ -179,6 +179,18 @@ export const VENDOR_DOCS: readonly VendorDoc[] = [
     vendorRepo:
       "st/stm32h743/rm0433-stm32h742-stm32h743-753-and-stm32h750-value-line-advanced-armbased-32bit-mcus-stmicroelectronics.pdf",
   },
+  // Griddle rev 2c MCU (STM32H7R3V8T6) eval-board manuals (2026-12-09):
+  // ST powers VDDXSPI at 1.8 V on both boards, read for the 3.3 V
+  // supply-current question. Fetched direct from st.com (unblocked
+  // 2026-12-01, upstream-access.ts), so no pinned capture.
+  {
+    vendor: "st",
+    doc: "UM3289",
+    title: "Discovery kit with STM32H7S7L8 MCU",
+    rev: "Rev 4",
+    url: "https://www.st.com/resource/en/user_manual/um3289-discovery-kit-with-stm32h7s7l8-mcu-stmicroelectronics.pdf",
+    vendorRepo: "st/boards/um3289-discovery-kit-with-stm32h7s7l8-mcu-stmicroelectronics.pdf",
+  },
   // Keyboard controller rev 2 follow-up (2026-11-25): boot-mode and USB-C
   // application notes plus the H7 SVD package (a zip, not a PDF; provenance
   // only). Captures are the newest of each st.com URL, gunzipped sha256
