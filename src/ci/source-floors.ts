@@ -233,7 +233,7 @@ export const SOURCE_FLOORS: Readonly<Record<string, number>> = {
   "rhel9-selinux": 9, // 15 Wayback pages (archive.org flakes; 60%)
   "rhel9-firewalls": 4, // 7 Wayback pages (archive.org flakes; 60%)
   "azure-aks": 520, // 653 learn.microsoft.com pages on 2026-12-04 (80%)
-  "freshtomato": 110, // 187 Wayback pages (archive.org flakes; 60%)
+  "freshtomato": 125, // 156 live pages on 2026-12-10 (80%)
   "rhel9-storage": 20, // 34 Wayback pages (archive.org flakes; 60%)
   "rhel9-lvm": 14, // 24 Wayback pages (archive.org flakes; 60%)
   "rhel9-file-systems": 21, // 36 Wayback pages (archive.org flakes; 60%)

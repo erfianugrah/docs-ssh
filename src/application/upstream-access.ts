@@ -240,13 +240,13 @@ export const UPSTREAM_ACCESS: Readonly<Record<string, UpstreamAccess>> = {
     fallback: "pinned Wayback capture (ANP047)",
   },
   "wiki.freshtomato.org": {
-    status: "challenge",
+    status: "lifted",
     since: "2026-12-03",
-    checked: "2026-12-04",
+    checked: "2026-12-10",
     evidence:
-      "Cloudflare managed challenge: HTTP 403 cf-mitigated: challenge for the fetcher UA and a browser UA, from the build runner and the dev box (run 327); HTTP 525 on 2026-12-03 while it was being put in place; answered 200 on 2026-12-02",
-    fallback: "freshtomato pins one Wayback capture per content page (freshtomato-captures.ts, 187 pages, newest 2026-08)",
-    probe: "https://wiki.freshtomato.org/doku.php?do=index",
+      "Cloudflare managed challenge: HTTP 403 cf-mitigated: challenge for the fetcher UA and a browser UA, from the build runner and the dev box (run 327); HTTP 525 on 2026-12-03 while it was being put in place; answered 200 on 2026-12-02. Lifted: the nightly upstream probe got 200 from 2026-12-05 on, and the runner got the real Sitemap page (44 KB) with the fetcher UA on 2026-12-10",
+    fallback:
+      "freshtomato is back on live dokuwiki discovery; the 187 pinned captures it used meanwhile are in git history (9a52e87, freshtomato-captures.ts)",
   },
   "klc.kicad.org": {
     status: "challenge",

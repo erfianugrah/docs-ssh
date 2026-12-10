@@ -205,6 +205,16 @@ async function checkBulk(source: DocSource, method: string): Promise<Omit<CheckR
       // A configured fallback mirror working is the designed path (mysql:
       // Oracle's CDN 403s our IPs), not degradation.
       if (fb.ok) return { method, status: "ok", detail: `primary HTTP ${res.status}, fallback mirror ok` };
+      // archive.org rate-limiting the probe says nothing about the capture
+      // (check-sources 364/368 went red on mysql's while the runner fetched
+      // it fine minutes later): noted, not counted, as for sample pages.
+      if (isUncounted(fb.status, source.fallbackDiscoveryUrl)) {
+        return {
+          method,
+          status: "ok",
+          detail: `primary HTTP ${res.status}, fallback HTTP ${fb.status} (rate limit, not counted)`,
+        };
+      }
     }
     return { method, status: "fail", detail: `HTTP ${res.status} for ${url}` };
   }
@@ -247,13 +257,13 @@ async function checkBulk(source: DocSource, method: string): Promise<Omit<CheckR
  * (ubuntu.com 500'd a different sample page on two runs in a row while
  * the nightly fetch, with its multi-retry backoff, got all 255 pages).
  */
+export function isUncounted(status: number, url: string): boolean {
+  return (status === 429 && SERIAL_HOSTS.has(hostOf(url))) || status >= 500;
+}
+
 /** A Wayback raw capture pinned to a timestamp: immutable content. */
 export function isPinnedCapture(url: string): boolean {
   return /^https:\/\/web\.archive\.org\/web\/\d{14}id_\//.test(url);
-}
-
-export function isUncounted(status: number, url: string): boolean {
-  return (status === 429 && SERIAL_HOSTS.has(hostOf(url))) || status >= 500;
 }
 
 /**

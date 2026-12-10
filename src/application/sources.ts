@@ -1,7 +1,6 @@
 import { DocSource } from "../domain/DocSource.js";
 import { klcPublicUrl, lexicanumPublicUrl, win32ApiPublicUrl, win32DocsPublicUrl, windowsDriversPublicUrl, windowsDdiPublicUrl } from "./public-urls.js";
 import { vendorPdfFields } from "./vendor-docs.js";
-import { FRESHTOMATO_CAPTURES } from "./freshtomato-captures.js";
 
 // Browser User-Agent for the few government legislation sites that
 // block non-browser UAs at the WAF/TLS layer (verified: planalto.gov.br
@@ -435,6 +434,11 @@ export const SOURCES: readonly DocSource[] = [
     // is stable enough that a snapshot beats an absent source.
     fallbackDiscoveryUrl:
       "https://web.archive.org/web/20260310101758if_/https://downloads.mysql.com/docs/mysql-8.4.info.zip",
+    // The pinned capture never changes, and archive.org 429s it when the
+    // nightly fetch hits it alongside the other capture sources (build 369,
+    // 2026-12-10: five 429s in a row). Fetch it at most monthly like the
+    // rhel9 captures; the previous copy is kept in between.
+    minRefetchSeconds: 30 * 86_400,
     description: "MySQL 8.4 Reference Manual (from the GNU info build)",
   }),
 
@@ -1100,14 +1104,17 @@ export const SOURCES: readonly DocSource[] = [
 
   // ─── Mermaid ───────────────────────────────────────────────────
 
-  // Markdown docs from the mermaid monorepo
+  // Markdown docs from the mermaid monorepo. v13 (upstream 0157ef73d,
+  // 2026-11-02) deleted the v12 tree packages/mermaid/src/docs; the
+  // VitePress site source is packages/docs now (v13/docs holds ADRs and
+  // agent notes, not user docs).
   new DocSource({
     name: "mermaid",
     type: "git",
     url: "https://github.com/mermaid-js/mermaid",
     format: "markdown",
-    paths: ["packages/mermaid/src/docs"],
-    rootPath: "packages/mermaid/src/docs",
+    paths: ["packages/docs"],
+    rootPath: "packages/docs",
   }),
 
   // ─── Quarto ─────────────────────────────────────────────────
@@ -2436,24 +2443,21 @@ export const SOURCES: readonly DocSource[] = [
 
   // FreshTomato Wiki - DokuWiki with doku.php PATH_INFO URLs. Original
   // Tomato docs (polarcloud.com) are dead; FreshTomato is the
-  // maintained fork. wiki.freshtomato.org answers every client with a
-  // Cloudflare managed challenge since 2026-12-03 (upstream-access.ts), so
-  // the source is pinned Wayback captures, one per content page (same
-  // approach as the rhel9 sources: pageConcurrency 1, 30-day refetch floor).
-  // When the block lifts, go back to discovery: "dokuwiki" with
-  // discoveryUrl https://wiki.freshtomato.org/doku.php?do=index and
-  // urlExclude "doku\\.php/(playground|wiki)/".
+  // maintained fork. Index tree is nearly flat (4 namespaces); drop
+  // DokuWiki boilerplate namespaces. A Cloudflare managed challenge
+  // (2026-12-03..05) had this on pinned Wayback captures; the list is in
+  // git history (9a52e87, src/application/freshtomato-captures.ts) if the
+  // challenge returns. `page` is the DokuWiki template's content div.
   new DocSource({
     name: "freshtomato",
     type: "http",
     url: "https://wiki.freshtomato.org/doku.php/",
     format: "html",
-    discovery: "none",
-    urls: FRESHTOMATO_CAPTURES,
+    discovery: "dokuwiki",
+    discoveryUrl: "https://wiki.freshtomato.org/doku.php?do=index",
+    urlPattern: "wiki\\.freshtomato\\.org/doku\\.php/",
+    urlExclude: "doku\\.php/(playground|wiki)/",
     htmlContentClass: "page",
-    pageConcurrency: 1,
-    deadlineMs: 1_800_000,
-    minRefetchSeconds: 30 * 86400,
   }),
 
   // Turris user docs - CZ.NIC's OpenWrt-based router line (Omnia, MOX).

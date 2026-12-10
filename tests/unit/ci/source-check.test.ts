@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, afterEach } from "vitest";
+import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
 import { checkSource, checkUpstream, filterUrls, hostOf, isForeignBlock, isTransientStatus, isPinnedCapture, isUncounted, pickSamples, probeTimeoutMs, samplesStatus } from "../../../src/ci/source-check.js";
 import { DocSource } from "../../../src/domain/DocSource.js";
 
@@ -166,6 +166,58 @@ describe("checkSource bulk redirects", () => {
     stubRedirectedArchive();
     const r = await checkSource(tarball(true));
     expect(r.status).toBe("ok");
+  });
+});
+
+describe("checkSource bulk fallback", () => {
+  // mysql: Oracle's CDN 403s the primary; the fallback is a pinned capture.
+  const texinfo = () =>
+    new DocSource({
+      name: "fallback-test",
+      type: "http",
+      url: "https://dev.example.com/doc/",
+      format: "markdown",
+      discovery: "texinfo",
+      discoveryUrl: "https://downloads.example.com/manual.info.zip",
+      fallbackDiscoveryUrl: "https://web.archive.org/web/20260310101758if_/https://downloads.example.com/manual.info.zip",
+    });
+
+  function stubStatuses(primary: number, fallback: number) {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => new Response("x", { status: String(url).startsWith("https://web.archive.org/") ? fallback : primary })),
+    );
+  }
+
+  beforeEach(() => vi.useFakeTimers({ toFake: ["setTimeout"] }));
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  async function run() {
+    const p = checkSource(texinfo());
+    await vi.runAllTimersAsync();
+    return p;
+  }
+
+  it("is ok when the fallback mirror answers", async () => {
+    stubStatuses(403, 200);
+    expect((await run()).status).toBe("ok");
+  });
+
+  it("does not count an archive.org 429 on the fallback (check-sources 364/368)", async () => {
+    stubStatuses(403, 429);
+    const r = await run();
+    expect(r.status).toBe("ok");
+    expect(r.detail).toContain("not counted");
+  });
+
+  it("fails when the fallback is gone too", async () => {
+    stubStatuses(403, 404);
+    const r = await run();
+    expect(r.status).toBe("fail");
+    expect(r.detail).toContain("HTTP 403");
   });
 });
 
