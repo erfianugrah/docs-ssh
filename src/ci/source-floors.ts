@@ -267,6 +267,10 @@ export const API_OVERVIEW_SOURCES: readonly string[] = [
  * once unblocked; remove the entry then. Each entry needs a reason + date.
  */
 export const TOLERATED_MISSING: Readonly<Record<string, string>> = {
+  // openwrt.org serves an Anubis challenge to the fetcher (upstream-access.ts);
+  // the build keeps the pre-block copy. Owner chose tolerate + revisit on
+  // 2026-12-10: decide captures or removal on 2026-12-31 if still blocked.
+  openwrt: "openwrt.org Anubis challenge since 2026-12-07 (docs-ssh#67)",
   // azure-aks was here 2026-11-25..12-04 (GitHub repo 404); it now walks
   // learn.microsoft.com's toc.json (docs-ssh#61).
   // akamai was here until 2026-10-19; its Bot Manager 403s came and

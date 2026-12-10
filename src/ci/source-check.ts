@@ -470,7 +470,12 @@ export async function checkUpstream(host: string, entry: UpstreamAccess, timeout
   if (entry.status === "header-filtered") headers.Accept = "text/markdown, text/html;q=0.9";
   try {
     const res = await fetch(entry.probe, { headers, signal: AbortSignal.timeout(timeoutMs), redirect: "follow" });
-    await res.body?.cancel();
+    const readBody = entry.challengeMarker !== undefined && res.status === 200;
+    const body = readBody ? await res.text() : "";
+    if (!readBody) await res.body?.cancel();
+    if (entry.challengeMarker && body.includes(entry.challengeMarker)) {
+      return { name, method, status: "ok", detail: `still ${entry.status}: HTTP 200 challenge page`, ms: Date.now() - t0 };
+    }
     if (res.status === 200) {
       return {
         name,

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { DocSource } from "../../../src/domain/DocSource.js";
 import { SOURCES } from "../../../src/application/sources.js";
 import { UPSTREAM_ACCESS, accessViolations, directFetchUrls } from "../../../src/application/upstream-access.js";
+import { TOLERATED_MISSING } from "../../../src/ci/source-floors.js";
 
 type Cfg = ConstructorParameters<typeof DocSource>[0];
 
@@ -18,7 +19,9 @@ const http = (cfg: Partial<Cfg>) =>
 
 describe("upstream access registry", () => {
   it("every source respects its host's entry", () => {
-    expect(accessViolations(SOURCES)).toEqual([]);
+    // A TOLERATED_MISSING source keeps fetching live on purpose: that is how
+    // it comes back on its own once the upstream unblocks it.
+    expect(accessViolations(SOURCES.filter((s) => !(s.name in TOLERATED_MISSING)))).toEqual([]);
   });
 
   it("entries are well formed", () => {

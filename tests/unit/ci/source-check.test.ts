@@ -344,6 +344,16 @@ describe("checkUpstream", () => {
     }
   });
 
+  it("reads a 200 carrying the challengeMarker as still challenged (Anubis on openwrt.org)", async () => {
+    const entry = { ...base, status: "challenge" as const, probe: "https://w.example/x", challengeMarker: "/.within.website/" };
+    vi.stubGlobal("fetch", vi.fn(async () => new Response('<link href="/.within.website/x/xess.css">', { status: 200 })));
+    const still = await checkUpstream("w.example", entry);
+    expect(still.status).toBe("ok");
+    expect(still.detail).toMatch(/^still challenge: HTTP 200 challenge page/);
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("<title>Index</title>", { status: 200 })));
+    expect((await checkUpstream("w.example", entry)).status).toBe("warn");
+  });
+
   it("sends the markdown Accept header only for header-filtered hosts", async () => {
     const fetchMock = vi.fn(async (_u: string, _init?: RequestInit) => new Response("no", { status: 503 }));
     vi.stubGlobal("fetch", fetchMock);

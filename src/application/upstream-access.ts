@@ -49,6 +49,11 @@ export interface UpstreamAccess {
   readonly fallback: string;
   /** URL the nightly probe requests the way the block refused it; omit for no re-probe. */
   readonly probe?: string;
+  /**
+   * Text in the body of a challenge page served with HTTP 200 (Anubis), so
+   * the probe does not read that 200 as the block lifting.
+   */
+  readonly challengeMarker?: string;
 }
 
 export const UPSTREAM_ACCESS: Readonly<Record<string, UpstreamAccess>> = {
@@ -247,6 +252,17 @@ export const UPSTREAM_ACCESS: Readonly<Record<string, UpstreamAccess>> = {
       "Cloudflare managed challenge: HTTP 403 cf-mitigated: challenge for the fetcher UA and a browser UA, from the build runner and the dev box (run 327); HTTP 525 on 2026-12-03 while it was being put in place; answered 200 on 2026-12-02. Lifted: the nightly upstream probe got 200 from 2026-12-05 on, and the runner got the real Sitemap page (44 KB) with the fetcher UA on 2026-12-10",
     fallback:
       "freshtomato is back on live dokuwiki discovery; the 187 pinned captures it used meanwhile are in git history (9a52e87, freshtomato-captures.ts)",
+  },
+  "openwrt.org": {
+    status: "challenge",
+    since: "2026-12-07",
+    checked: "2026-12-10",
+    evidence:
+      "Anubis proof-of-work page ('Making sure you're not a bot!', assets under /.within.website/) with HTTP 200 for the fetcher UA from the build runner; dokuwiki discovery finds 0 URLs (check-sources red since run 355, 2026-12-07; idx fetches timed out on 2026-12-06 and 12-09). Browsers got Anubis since at least 2026-03; the fetcher UA passed until about 2026-12-06",
+    fallback:
+      "none yet: openwrt is in TOLERATED_MISSING and the build keeps the pre-2026-12-06 copy (3950 files); revisit 2026-12-31 (docs-ssh#67)",
+    probe: "https://openwrt.org/start?do=index",
+    challengeMarker: "/.within.website/",
   },
   "klc.kicad.org": {
     status: "challenge",
