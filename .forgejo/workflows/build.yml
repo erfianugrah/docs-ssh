@@ -14,8 +14,12 @@ name: Build
 # kept), so only changed sources are refetched; a fetcher-code change forces
 # DOCS_MAX_AGE=0 so every source is regenerated with the new code.
 #
-# Cache: docker volume `docs-ssh-cache` on the router daemon (the job talks to
-# the host daemon via the automounted socket), holding docs/ and work/. It is
+# Cache: docker volume `docs-ssh-cache` on servarr's CI daemon (the job talks
+# to the host daemon via the automounted socket), holding docs/ and work/.
+# build-and-push is pinned to `runs-on: servarr` because the router runner
+# keeps its own volume of the same name: unpinned, builds alternated between
+# two diverging caches (build 375 restored an 11-day-old router copy,
+# docs-ssh#68). It is
 # moved in and out with `docker cp` through a throwaway container, so no
 # runner volume allowlist is needed. Deleting the volume just means the next
 # run does a cold fetch (~2h20m).
@@ -114,7 +118,8 @@ jobs:
     needs: verify
     # verify's steps run for tags only; on schedule/dispatch it succeeds as a
     # no-op and main is built without it (CI already gated every push to main).
-    runs-on: ubuntu-latest
+    # Pinned: the docs cache volume lives on servarr's CI daemon (see top).
+    runs-on: servarr
     timeout-minutes: 175
     outputs:
       built: ${{ steps.plan.outputs.build }}

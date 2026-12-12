@@ -32,7 +32,8 @@ env:
 
 jobs:
   embed:
-    runs-on: ubuntu-latest
+    # Same host as build.yml's build-and-push: the cache volume is per daemon.
+    runs-on: servarr
     timeout-minutes: 175
     steps:
       - uses: actions/checkout@v7
