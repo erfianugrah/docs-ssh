@@ -238,6 +238,22 @@ export const VENDOR_DOCS: readonly VendorDoc[] = [
     fetch: "https://web.archive.org/web/20261006213403id_/https://www.st.com/resource/en/svd/stm32h7-svd.zip",
     vendorRepo: "st/stm32h743/stm32h7-svd.zip",
   },
+  {
+    vendor: "st",
+    doc: "DS14395",
+    title: "STM32U5Fxxx 2.5D and vector graphics, JPEG codec, LTDC, MIPI DSI, 160 MHz ULP Cortex-M33 MCU, up to 4 MB flash, 3 MB SRAM",
+    rev: "Rev 4",
+    url: "https://www.st.com/resource/en/datasheet/stm32u5f9vj.pdf",
+    vendorRepo: "st/stm32u5/stm32u5f9vj.pdf",
+  },
+  {
+    vendor: "st",
+    doc: "DS14102",
+    title: "STM32U5Gxxx 2.5D and vector graphics, JPEG codec, LTDC, MIPI DSI, 160 MHz ULP Cortex-M33 MCU, 4 MB flash, 3 MB SRAM, crypto",
+    rev: "Rev 5",
+    url: "https://www.st.com/resource/en/datasheet/stm32u5g9vj.pdf",
+    vendorRepo: "st/stm32u5/stm32u5g9vj.pdf",
+  },
 
   // ── Microchip (USB3320/USB3320C ULPI PHY) ──────────────────────
   // www.microchip.com is not blocked, but only the aemDocuments path
@@ -1968,6 +1984,7 @@ export const VENDOR_DOCS: readonly VendorDoc[] = [
     rev: "Rev. 3.1",
     url: "https://www.nxp.com/docs/en/data-sheet/IMXRT1020CEC.pdf",
     source: "mcu-datasheets",
+    vendorRepo: "nxp/imxrt1020/IMXRT1020CEC.pdf",
   },
   {
     vendor: "nxp",
@@ -2002,6 +2019,7 @@ export const VENDOR_DOCS: readonly VendorDoc[] = [
     rev: "V1.9",
     url: "https://ch32-riscv-ug.github.io/CH32H417/datasheet_en/CH32H417DS0.PDF",
     source: "mcu-datasheets",
+    vendorRepo: "wch/ch32h417/CH32H417DS0.pdf",
   },
   {
     vendor: "wch",
