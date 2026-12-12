@@ -93,6 +93,30 @@ export const VENDOR_DOCS: readonly VendorDoc[] = [
     url: "https://www.arterychip.com/download/Errata/ES0011_AT32F402_405_Errata_Sheet_V2.0.2_EN.pdf",
     source: "at32f405",
   },
+  {
+    vendor: "artery",
+    doc: "ES0020",
+    title: "AT32F406/408 Errata Sheet",
+    rev: "V2.0.0",
+    url: "https://www.arterychip.com/download/Errata/ES0020_AT32F406_408_Errata_Sheet_V2.0.0_EN.pdf",
+    vendorRepo: "artery/at32f408/ES0020_AT32F406_408_Errata_Sheet_V2.0.0_EN.pdf",
+  },
+  {
+    vendor: "artery",
+    doc: "DS_AT32F455_456_457",
+    title: "AT32F455/456/457 Series Datasheet",
+    rev: "V2.01",
+    url: "https://www.arterychip.com/download/DS/DS_AT32F455_456_457_V2.01_EN.pdf",
+    vendorRepo: "artery/at32f455/DS_AT32F455_456_457_V2.01_EN.pdf",
+  },
+  {
+    vendor: "artery",
+    doc: "PSG_AT202601",
+    title: "ARTERY AT32 MCU Product Selection Guide",
+    rev: "2026-01",
+    url: "https://www.arterychip.com/download/ARTERY_AT32_MCU_PSG_AT202601_EN.pdf",
+    vendorRepo: "artery/guides/PSG_AT202601_EN.pdf",
+  },
 
   // ── WCH (wch.cn product pages are JS SPAs with no direct PDF URLs) ──
   {
@@ -1832,6 +1856,7 @@ export const VENDOR_DOCS: readonly VendorDoc[] = [
     rev: "V2.01",
     url: "https://www.arterychip.com/download/DS/DS_AT32F408_406_V2.01_EN.pdf",
     source: "mcu-datasheets",
+    vendorRepo: "artery/at32f408/DS_AT32F408_406_V2.01_EN.pdf",
   },
   {
     vendor: "artery",
@@ -1840,6 +1865,7 @@ export const VENDOR_DOCS: readonly VendorDoc[] = [
     rev: "V2.30",
     url: "https://www.arterychip.com/download/DS/DS_AT32F435_437_V2.30_EN.pdf",
     source: "mcu-datasheets",
+    vendorRepo: "artery/at32f435/DS_AT32F435_437_V2.30_EN.pdf",
   },
   // espressif
   {
