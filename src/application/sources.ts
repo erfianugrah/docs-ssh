@@ -6828,6 +6828,8 @@ export const SOURCES: readonly DocSource[] = [
     format: "pdf",
     discovery: "pdf",
     ...vendorPdfFields("sensor-datasheets"),
+    // 7.3 min of the 10-min default in build 369 (archive.org 429 retries).
+    deadlineMs: 1_200_000,
     description:
       "Sensor datasheets: linear Hall and TMR (TI DRV5055/5056/TMAG5123, MagnTek MT910x, Honeywell SS49E, Allegro A1304, Semiment SC4xxx, Hallwee, MultiDimension, GoChip, TDK TAS), optical (Vishay TCST, TI OPT3004), touch (Azoteq IQS318)",
     tags: ["hardware"],
@@ -6861,6 +6863,11 @@ export const SOURCES: readonly DocSource[] = [
     format: "pdf",
     discovery: "pdf",
     ...vendorPdfFields("power-ic-datasheets"),
+    // 62 PDFs fetched one at a time, several via archive.org 429 retry
+    // chains: 9.5 min in build 369 and past the 10-min default in build 375
+    // (a toppwr.com PDF hung through two 2-min timeouts), which dropped the
+    // source from the gate.
+    deadlineMs: 1_500_000,
     description:
       "Power IC datasheets and app notes: LDOs (TPS7A47, TLV757P, XC6206), bucks (TPS6291x), load switches and eFuses (TPS22810, TPS2553), chargers and fuel gauges (BQ25628, BQ27427, MAX17048), MOSFETs, power inductors (Coilcraft XGL, Bourns, Murata) and layout/EMI notes",
     tags: ["hardware"],
