@@ -6170,25 +6170,21 @@ export const SOURCES: readonly DocSource[] = [
   }),
 
   // PlatformIO: embedded build system for the keyboard firmware.
-  // Sphinx sphinx_rtd_theme; deep projectconf (platformio.ini options)
-  // and core/userguide (pio CLI) trees need tocDepth 3. Restrict to the
-  // userguide, the projectconf reference, the ststm32 + nordicnrf52
-  // platforms and the nrf52 boards (there is no at32/artery platform in
-  // the official docs). The full site is ~5k pages; this keeps ~200.
+  // docs.platformio.org redirects to docs.piolabs.com since 2026-12 (a
+  // Docusaurus site with one sitemap, no llms.txt, HTML only). Keep every
+  // non-hardware section (get-started, guides, CLI and platformio.ini
+  // reference, resources) plus the ststm32 + nordicnrf52 platform pages
+  // and the nrf52 boards (there is no at32/artery platform in the official
+  // docs). The sitemap lists ~1.9k pages, 1.6k of them boards; this keeps
+  // ~370.
   new DocSource({
     name: "platformio",
     type: "http",
-    url: "https://docs.platformio.org/en/latest/",
+    url: "https://docs.piolabs.com/",
     format: "html",
-    discovery: "toc",
-    // Only pages matching urlPattern are crawled deeper, so the nrf52
-    // boards (linked from platforms/nordicnrf52.html, reached from the
-    // root via platforms/index.html) need their platform page as a seed.
-    discoveryUrl: "https://docs.platformio.org/en/latest/ https://docs.platformio.org/en/latest/platforms/nordicnrf52.html",
-    tocDepth: 3,
-    urlPattern: "docs\\.platformio\\.org/en/latest/(core/|projectconf/|platforms/(ststm32|nordicnrf52)\\.html|boards/nordicnrf52/)",
-    urlExclude: "(genindex|search)\\.html",
-    htmlContentClass: "document",
+    discovery: "sitemap",
+    discoveryUrl: "https://docs.piolabs.com/sitemap.xml",
+    urlPattern: "docs\\.piolabs\\.com/((reference|guides|get-started|resources)(/|$)|hardware/platforms/(ststm32|nordicnrf52)$|hardware/boards/nordicnrf52/)",
     tags: ["hardware", "build-tools"],
     description: "PlatformIO userguide + platformio.ini reference + ststm32/nrf52 platforms and boards",
   }),
