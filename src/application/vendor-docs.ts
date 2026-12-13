@@ -1913,6 +1913,30 @@ export const VENDOR_DOCS: readonly VendorDoc[] = [
   // hpmicro
   {
     vendor: "hpmicro",
+    doc: "HPM5100DSV11",
+    title: "HPM5100 Series Microcontroller Datasheet (Chinese)",
+    rev: "Rev 1.1",
+    url: "https://www.hpmicro.com/Public/Uploads/uploadfile/files/20261011/HPM5100DSV11.pdf",
+    vendorRepo: "hpmicro/HPM5100/HPM5100DSV11.pdf",
+  },
+  {
+    vendor: "hpmicro",
+    doc: "HPM5100DSV12",
+    title: "HPM5100 Series Microcontroller Datasheet (Chinese)",
+    rev: "Rev 1.2",
+    url: "https://file1.huaqiu.com/web3/M00/77/FC/wKgzfWrz2aKAQ1uMABqh_TxI9Y4505.pdf",
+    vendorRepo: "hpmicro/HPM5100/HPM5100DSV12.pdf",
+  },
+  {
+    vendor: "hpmicro",
+    doc: "HPM5100UMV02",
+    title: "HPM5100 Series Microcontroller Reference Manual (Chinese)",
+    rev: "Rev 0.2",
+    url: "https://file1.huaqiu.com/web3/M00/78/04/wKgzfmrz2aWAT_UPAGgElYc52zI047.pdf",
+    vendorRepo: "hpmicro/HPM5100/HPM5100UMV02.pdf",
+  },
+  {
+    vendor: "hpmicro",
     doc: "HPM5300_DS",
     title: "HPM5300 Series High Performance Microcontroller Datasheet",
     rev: "Rev0.12",
