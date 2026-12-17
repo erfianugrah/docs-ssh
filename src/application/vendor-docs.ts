@@ -1966,6 +1966,29 @@ export const VENDOR_DOCS: readonly VendorDoc[] = [
     url: "https://download.gigadevice.com/Datasheet/GD32H737xx%20Datasheet_Rev2.0.pdf",
     source: "mcu-datasheets",
   },
+  // Package drawings, retained only in the private vendor archive.
+  {
+    vendor: "aos",
+    doc: "PO-00001",
+    title: "SOT23 package outline",
+    rev: "N",
+    url: "https://www.aosmd.com/sites/default/files/res/package/SOT23.pdf",
+    vendorRepo: "aos/ao3400a-sot23-outline.pdf",
+  },
+  {
+    vendor: "aos",
+    doc: "SOT23_0",
+    title: "SOT23-3L tape and reel",
+    url: "https://www.aosmd.com/sites/default/files/res/tape_reel/SOT23_0.pdf",
+    vendorRepo: "aos/sot23-tape-reel.pdf",
+  },
+  {
+    vendor: "walsin",
+    doc: "ASC_General Purpose_001AC_AS",
+    title: "General purpose MLCC approval sheet",
+    url: "https://datasheet.lcsc.com/datasheet/pdf/d292b592987b2b556ebeda25b5137751.pdf",
+    vendorRepo: "walsin/mlcc-general-purpose-001ac-approval-sheet-ds.pdf",
+  },
   // hpmicro
   {
     vendor: "hpmicro",
