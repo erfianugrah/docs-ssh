@@ -264,6 +264,15 @@ export const VENDOR_DOCS: readonly VendorDoc[] = [
   },
   {
     vendor: "st",
+    doc: "DS14581",
+    title: "STM32U031x4/6/8 ultra-low-power Arm Cortex-M0+ MCU, up to 64 KB flash and 12 KB SRAM",
+    rev: "Rev 2",
+    url: "https://www.st.com/resource/en/datasheet/stm32u031c8.pdf",
+    vendorRepo: "st/stm32u0/stm32u031c8.pdf",
+    source: "mcu-datasheets",
+  },
+  {
+    vendor: "st",
     doc: "DS14395",
     title: "STM32U5Fxxx 2.5D and vector graphics, JPEG codec, LTDC, MIPI DSI, 160 MHz ULP Cortex-M33 MCU, up to 4 MB flash, 3 MB SRAM",
     rev: "Rev 4",
