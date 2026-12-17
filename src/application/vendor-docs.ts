@@ -309,6 +309,15 @@ export const VENDOR_DOCS: readonly VendorDoc[] = [
   // capture; waybackOriginal needs the same scheme as `url`.
   {
     vendor: "ti",
+    doc: "SLVRBH5",
+    title: "TPS25947 Design Calculator",
+    rev: "01.00.00.00",
+    url: "https://www.ti.com/tool/download/SLVRBH5",
+    fetch: "https://dr-download.ti.com/design-tools-simulation/calculation-tool/MD-GCpk7Isybb/01.00.00.00/slvrbh5.zip",
+    vendorRepo: "ti/calculators/slvrbh5.zip",
+  },
+  {
+    vendor: "ti",
     doc: "SLAS605",
     title: "ADS79xx Pin Compatible, 12-, 10-, 8-Bit, 1-MSPS, 16-, 12-, 8-, 4-Channel, Single-Ended, Serial Interface ADCs",
     rev: "C",
