@@ -1337,6 +1337,16 @@ export const VENDOR_DOCS: readonly VendorDoc[] = [
   // adi
   {
     vendor: "adi",
+    doc: "LT1965",
+    title: "LT1965 - 1.1A, Low Noise, Low Dropout Linear Regulator",
+    rev: "B",
+    url: "https://www.analog.com/media/en/technical-documentation/data-sheets/1965fb.pdf",
+    fetch: "https://web.archive.org/web/20250906035449id_/https://www.analog.com/media/en/technical-documentation/data-sheets/1965fb.pdf",
+    vendorRepo: "adi/lt1965.pdf",
+    source: "power-ic-datasheets",
+  },
+  {
+    vendor: "adi",
     doc: "LT3065",
     title: "LT3065 Series 45V VIN, 500mA Low Noise, Linear Regulator with Programmable Current Limit and Power Good",
     rev: "F",
