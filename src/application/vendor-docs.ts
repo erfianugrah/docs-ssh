@@ -1334,6 +1334,17 @@ export const VENDOR_DOCS: readonly VendorDoc[] = [
     source: "interface-ic-datasheets",
   },
   // ── power-ic-datasheets (docs-ssh#63, 2026-12-01) ───────────────────────────────
+  // adi
+  {
+    vendor: "adi",
+    doc: "LT3065",
+    title: "LT3065 Series 45V VIN, 500mA Low Noise, Linear Regulator with Programmable Current Limit and Power Good",
+    rev: "F",
+    url: "https://www.analog.com/media/en/technical-documentation/data-sheets/lt3065.pdf",
+    fetch: "https://web.archive.org/web/20250911221646id_/https://www.analog.com/media/en/technical-documentation/data-sheets/lt3065.pdf",
+    vendorRepo: "adi/lt3065.pdf",
+    source: "power-ic-datasheets",
+  },
   // analog
   {
     vendor: "analog",
