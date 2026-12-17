@@ -1740,6 +1740,15 @@ export const VENDOR_DOCS: readonly VendorDoc[] = [
   },
   {
     vendor: "ti",
+    doc: "SBOS613",
+    title: "INA300 Overcurrent-Protection, Current-Sense Comparator",
+    rev: "C",
+    url: "https://www.ti.com/lit/ds/symlink/ina300.pdf",
+    vendorRepo: "ti/ina300.pdf",
+    source: "power-ic-datasheets",
+  },
+  {
+    vendor: "ti",
     doc: "SLVSGT8",
     title: "TPS25961 2.7-V-19-V, 106-mOhm, eFuse With Adjustable Current Limit and Short-Circuit Protection",
     url: "https://www.ti.com/lit/ds/symlink/tps25961.pdf",
