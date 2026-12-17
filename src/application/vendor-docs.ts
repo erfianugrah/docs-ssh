@@ -1492,6 +1492,14 @@ export const VENDOR_DOCS: readonly VendorDoc[] = [
   // onsemi
   {
     vendor: "onsemi",
+    doc: "BSS138LT1/D",
+    title: "BSS138L, BVSS138L N-channel MOSFET, SOT-23, 200 mA, 50 V",
+    rev: "15",
+    url: "https://www.onsemi.com/download/data-sheet/pdf/bss138lt1-d.pdf",
+    vendorRepo: "onsemi/bss138lt1-ds.pdf",
+  },
+  {
+    vendor: "onsemi",
     doc: "MB8S-D",
     title: "MB1S-MB8S Bridge Rectifiers, 0.5 A",
     rev: "5",
