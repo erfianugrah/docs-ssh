@@ -26,4 +26,14 @@ describe("rss extractRssLinks", () => {
     const xml = `<item><link>mailto:a@b.c</link></item><item><link>javascript:x</link></item>`;
     expect(extractRssLinks(xml, "https://ex.org/feed.xml")).toEqual([]);
   });
+
+  it("reads Atom entries (vercel.com/atom): the alternate link, not self or the feed link", () => {
+    const xml = `<feed><link href="https://vercel.com/atom" rel="self"/><link href="https://vercel.com/" />
+      <entry><id>x</id><link href="https://vercel.com/changelog/a"/></entry>
+      <entry><link rel="self" href="https://vercel.com/s"/><link rel="alternate" href="/blog/b"></link></entry></feed>`;
+    expect(extractRssLinks(xml, "https://vercel.com/atom")).toEqual([
+      "https://vercel.com/changelog/a",
+      "https://vercel.com/blog/b",
+    ]);
+  });
 });

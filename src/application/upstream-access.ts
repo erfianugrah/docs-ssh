@@ -264,6 +264,17 @@ export const UPSTREAM_ACCESS: Readonly<Record<string, UpstreamAccess>> = {
     probe: "https://openwrt.org/start?do=index",
     challengeMarker: "/.within.website/",
   },
+  "wiki.nftables.org": {
+    status: "challenge",
+    since: "2026-12-11",
+    checked: "2026-12-18",
+    evidence:
+      "Anubis proof-of-work page ('Making sure you're not a bot!', assets under /.within.website/) with HTTP 200 for every path incl. api.php, for the fetcher UA, a browser UA and curl, from the build runner and the dev box; mediawiki discovery dies on 'Unexpected token <' (check-sources red since run 374, 2026-12-11)",
+    fallback:
+      "none yet: nftables is in TOLERATED_MISSING; Wayback has captures of the ~94 pages (cdx lists them) if pinned captures are wanted",
+    probe: "https://wiki.nftables.org/wiki-nftables/index.php/Main_Page",
+    challengeMarker: "/.within.website/",
+  },
   "klc.kicad.org": {
     status: "challenge",
     since: "2026-12-04",

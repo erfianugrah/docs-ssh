@@ -4,21 +4,33 @@
  * homepage) is ignored on purpose. Relative links (Hugo tag feeds such as
  * greatscottgadgets.com/tags/<tag>/index.xml emit root-relative ones) are
  * resolved against the feed URL; anything that is not http(s) afterwards is
- * dropped.
+ * dropped. Atom feeds (`<entry>` with `<link href="..."/>`) are read too; a
+ * `rel` other than "alternate" (self, edit) is skipped.
  */
 import { BULK_RETRIES, fetchWithRetry } from "../http-client.js";
 
 export function extractRssLinks(xml: string, feedUrl: string): string[] {
   const urls: string[] = [];
-  const itemRegex = /<item>([\s\S]*?)<\/item>/g;
+  const itemRegex = /<(item|entry)>([\s\S]*?)<\/\1>/g;
   const linkRegex = /<link>\s*(?:<!\[CDATA\[)?\s*([^\s<\]]+?)\s*(?:\]\]>)?\s*<\/link>/;
+  const atomLinkRegex = /<link\b([^>]*?)\/?>/g;
   let match;
   while ((match = itemRegex.exec(xml)) !== null) {
-    const linkMatch = match[1].match(linkRegex);
-    if (!linkMatch) continue;
+    let href = match[2].match(linkRegex)?.[1];
+    if (!href && match[1] === "entry") {
+      for (const l of match[2].matchAll(atomLinkRegex)) {
+        const rel = /\brel="([^"]*)"/.exec(l[1])?.[1];
+        const h = /\bhref="([^"]*)"/.exec(l[1])?.[1];
+        if (h && (!rel || rel === "alternate")) {
+          href = h;
+          break;
+        }
+      }
+    }
+    if (!href) continue;
     let resolved: URL;
     try {
-      resolved = new URL(linkMatch[1], feedUrl);
+      resolved = new URL(href, feedUrl);
     } catch {
       continue;
     }

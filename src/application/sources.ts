@@ -256,25 +256,29 @@ export const SOURCES: readonly DocSource[] = [
     discoveryUrl: "https://vercel.com/docs/llms-full.txt",
   }),
 
-  // Blog — HTML pages from sitemap (Vercel dropped .md suffix support for blog)
+  // Blog - HTML pages from the Atom feed (Vercel dropped .md suffix support for
+  // blog). vercel.com/sitemap.xml 301s to /crawled-sitemap.xml, which has
+  // answered HTTP 500 since at least 2026-12-11; the feed carries only the
+  // newest ~100 entries (blog and changelog together), so switch back to
+  // discovery: "sitemap" with discoveryUrl .../sitemap.xml once it recovers.
   new DocSource({
     name: "vercel-blog",
     type: "http",
     url: "https://vercel.com/blog/",
     format: "html",
-    discovery: "sitemap",
-    discoveryUrl: "https://vercel.com/sitemap.xml",
+    discovery: "rss",
+    discoveryUrl: "https://vercel.com/atom",
     urlPattern: "vercel\\.com/blog/.+",
   }),
 
-  // Changelog — HTML pages from sitemap (Vercel dropped .md suffix support for changelog)
+  // Changelog - HTML pages from the same Atom feed (see vercel-blog above).
   new DocSource({
     name: "vercel-changelog",
     type: "http",
     url: "https://vercel.com/changelog/",
     format: "html",
-    discovery: "sitemap",
-    discoveryUrl: "https://vercel.com/sitemap.xml",
+    discovery: "rss",
+    discoveryUrl: "https://vercel.com/atom",
     urlPattern: "vercel\\.com/changelog/.+",
   }),
 
@@ -5110,7 +5114,10 @@ export const SOURCES: readonly DocSource[] = [
     description:
       "Canadian data protection law for the Supabase ca-central-1 region: PIPEDA (federal) and Quebec Law 25 (Act respecting the protection of personal information in the private sector)",
     urls: [
-      "https://laws-lois.justice.gc.ca/eng/acts/P-8.6/FullText.html",
+      // PIPEDA via a pinned Wayback raw capture: laws-lois.justice.gc.ca sits
+      // behind a Cloudflare managed challenge (403 cf-mitigated: challenge,
+      // any UA, from the build runner and the dev box, since 2026-12-11).
+      "https://web.archive.org/web/20261208235256id_/https://laws-lois.justice.gc.ca/eng/acts/P-8.6/FullText.html",
       // Quebec Law 25 via a pinned Wayback raw capture: since 2026-10
       // legisquebec.gouv.qc.ca 502s the dev box and 403s the router with
       // any UA (it 403'd only the bot UA before). Statutes change slowly.
@@ -5410,23 +5417,28 @@ export const SOURCES: readonly DocSource[] = [
     pageConcurrency: 6,
   }),
 
-  // Azure Virtual Machines + Container Instances — azure-compute-docs repo.
+  // Azure Virtual Machines + Container Instances. MicrosoftDocs/azure-compute-docs
+  // went private (anonymous clone asks for credentials; the GitHub API 404s it;
+  // check-sources red since 2026-12-11), so these walk learn.microsoft.com's
+  // sidebar toc.json like azure-aks and azure-key-vault.
   new DocSource({
     name: "azure-virtual-machines",
-    type: "git",
-    url: "https://github.com/MicrosoftDocs/azure-compute-docs",
-    format: "markdown",
-    paths: ["articles/virtual-machines"],
-    rootPath: "articles/virtual-machines",
+    type: "http",
+    url: "https://learn.microsoft.com/en-us/azure/virtual-machines/",
+    format: "html",
+    discovery: "mslearn",
+    discoveryUrl: "https://learn.microsoft.com/en-us/azure/virtual-machines/toc.json",
+    pageConcurrency: 6,
   }),
 
   new DocSource({
     name: "azure-container-instances",
-    type: "git",
-    url: "https://github.com/MicrosoftDocs/azure-compute-docs",
-    format: "markdown",
-    paths: ["articles/container-instances"],
-    rootPath: "articles/container-instances",
+    type: "http",
+    url: "https://learn.microsoft.com/en-us/azure/container-instances/",
+    format: "html",
+    discovery: "mslearn",
+    discoveryUrl: "https://learn.microsoft.com/en-us/azure/container-instances/toc.json",
+    pageConcurrency: 6,
   }),
 
   // Azure Key Vault. MicrosoftDocs/azure-security-docs went private in
@@ -5445,14 +5457,17 @@ export const SOURCES: readonly DocSource[] = [
     pageConcurrency: 6,
   }),
 
-  // Azure Monitor — azure-monitor-docs repo.
+  // Azure Monitor. MicrosoftDocs/azure-monitor-docs went private (404 to
+  // anonymous clients, check-sources red since 2026-12-11), so this walks
+  // learn.microsoft.com's sidebar toc.json like azure-aks.
   new DocSource({
     name: "azure-monitor",
-    type: "git",
-    url: "https://github.com/MicrosoftDocs/azure-monitor-docs",
-    format: "markdown",
-    paths: ["articles/azure-monitor"],
-    rootPath: "articles/azure-monitor",
+    type: "http",
+    url: "https://learn.microsoft.com/en-us/azure/azure-monitor/",
+    format: "html",
+    discovery: "mslearn",
+    discoveryUrl: "https://learn.microsoft.com/en-us/azure/azure-monitor/toc.json",
+    pageConcurrency: 6,
   }),
 
   // Microsoft Entra (Azure Active Directory) — entra-docs repo.

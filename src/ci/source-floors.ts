@@ -271,6 +271,8 @@ export const TOLERATED_MISSING: Readonly<Record<string, string>> = {
   // the build keeps the pre-block copy. Owner chose tolerate + revisit on
   // 2026-12-10: decide captures or removal on 2026-12-31 if still blocked.
   openwrt: "openwrt.org Anubis challenge since 2026-12-07 (docs-ssh#67)",
+  // wiki.nftables.org put Anubis in front of the wiki and its API (upstream-access.ts).
+  nftables: "wiki.nftables.org Anubis challenge since 2026-12-11 (docs-ssh#72)",
   // azure-aks was here 2026-11-25..12-04 (GitHub repo 404); it now walks
   // learn.microsoft.com's toc.json (docs-ssh#61).
   // akamai was here until 2026-10-19; its Bot Manager 403s came and
