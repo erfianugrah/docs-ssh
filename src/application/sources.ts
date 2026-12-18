@@ -4508,13 +4508,14 @@ export const SOURCES: readonly DocSource[] = [
   // ─── Servarr (*arr stack) ──────────────────────────────────────
 
   // Servarr Wiki — unified MkDocs source for Sonarr, Radarr, Lidarr,
-  // Readarr, Prowlarr, Whisparr + the shared 'servarr' platform docs.
+  // Readarr, Prowlarr + the shared 'servarr' platform docs. The wiki dropped
+  // its whisparr/ tree upstream (check-sources "paths gone", 2026-12-18).
   new DocSource({
     name: "servarr",
     type: "git",
     url: "https://github.com/Servarr/Wiki",
     format: "markdown",
-    paths: ["servarr", "sonarr", "radarr", "lidarr", "readarr", "prowlarr", "whisparr"],
+    paths: ["servarr", "sonarr", "radarr", "lidarr", "readarr", "prowlarr"],
   }),
 
   // ─── TRaSH-Guides ──────────────────────────────────────────────

@@ -91,12 +91,12 @@ export const UPSTREAM_ACCESS: Readonly<Record<string, UpstreamAccess>> = {
     probe: "https://downloads.mysql.com/docs/mysql-8.4.info.zip",
   },
   "docs.nordicsemi.com": {
-    status: "blocked",
+    status: "lifted",
     since: "2026-11-07",
-    checked: "2026-11-22",
-    evidence: "403 for the fetcher UA and a browser UA (JS doc portal behind a WAF)",
+    checked: "2026-12-18",
+    evidence:
+      "403 for the fetcher UA and a browser UA (JS doc portal behind a WAF) until at least 2026-11-22; on 2026-12-18 the probe answered 200 (301 to /r/bundle/...) for the fetcher UA, but the page is the Fluid Topics JS shell (3.8 KB, title 'Technical Documentation', no document text), so a plain fetch still gets no content",
     fallback: "nordic-nrf52820/nordic-nrf52840 come from the nrfx SVDs on GitHub; PS PDFs need captures",
-    probe: "https://docs.nordicsemi.com/bundle/ps_nrf52840/page/keyfeatures_html5.html",
   },
   "leginfo.legislature.ca.gov": {
     status: "blocked",
