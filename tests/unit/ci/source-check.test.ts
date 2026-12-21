@@ -308,6 +308,24 @@ describe("checkSource pdf sources with pinned captures", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
+  it("notes an unreachable PDF without warning, fails when none is reachable", async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (u: string) => {
+        if (u.includes("down")) throw new TypeError("fetch failed");
+        return new Response("%PDF", { headers: { "content-type": "application/pdf" } });
+      }),
+    );
+    const some = checkSource(pdfSource(["https://example.com/a.pdf", "https://down.example/b.pdf"]));
+    const none = checkSource(pdfSource(["https://down.example/b.pdf"]));
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect((await some).status).toBe("ok");
+    expect((await some).detail).toMatch(/1 unreachable, not counted/);
+    expect((await none).status).toBe("fail");
+    vi.useRealTimers();
+  });
+
   it("does not fetch a pdf source made entirely of pinned captures", async () => {
     const fetchMock = vi.fn(async () => new Response("x", { status: 503 }));
     vi.stubGlobal("fetch", fetchMock);

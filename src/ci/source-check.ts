@@ -301,6 +301,10 @@ async function checkPdf(source: DocSource, method: string): Promise<Omit<CheckRe
     return { method, status: "ok", count: urls.length, detail: `${pinnedNote}; probe skipped` };
   }
   const failures: string[] = [];
+  // No HTTP answer at all (connect timeout, reset). On a source that reaches
+  // its other PDFs this is one host's bad minute, not drift: noted, not a
+  // warn (arterychip.com 12-19/20, download.gigadevice.com 12-21).
+  const unreachable: string[] = [];
   const results: string[] = [];
   await Promise.all(
     live.map(async (u) => {
@@ -313,17 +317,20 @@ async function checkPdf(source: DocSource, method: string): Promise<Omit<CheckRe
           failures.push(`HTTP ${res.status} ${u}`);
         }
       } catch (err) {
-        failures.push(`${err instanceof Error ? err.message : String(err)} ${u}`.slice(0, 160));
+        const code = (err as { cause?: { code?: string } }).cause?.code;
+        unreachable.push(`${err instanceof Error ? err.message : String(err)}${code ? ` ${code}` : ""} ${u}`.slice(0, 160));
       }
     }),
   );
-  if (failures.length === live.length) {
-    return { method, status: "fail", count: urls.length, detail: `all ${live.length} live PDF(s) failed: ${failures[0]}` };
+  const missed = failures.length + unreachable.length;
+  if (missed === live.length) {
+    return { method, status: "fail", count: urls.length, detail: `all ${live.length} live PDF(s) failed: ${failures[0] ?? unreachable[0]}` };
   }
   if (failures.length > 0) {
-    return { method, status: "warn", count: urls.length, detail: `${live.length - failures.length}/${live.length} live reachable, ${failures.length} failed: ${failures[0]}` };
+    return { method, status: "warn", count: urls.length, detail: `${live.length - missed}/${live.length} live reachable, ${missed} failed: ${failures[0]}` };
   }
-  return { method, status: "ok", count: urls.length, detail: [`${live.length} live PDF(s): ${results.join(", ")}`, pinnedNote].filter(Boolean).join("; ") };
+  const unreachableNote = unreachable.length > 0 ? `${unreachable.length} unreachable, not counted: ${unreachable[0]}` : "";
+  return { method, status: "ok", count: urls.length, detail: [`${results.length} live PDF(s): ${results.join(", ")}`, unreachableNote, pinnedNote].filter(Boolean).join("; ") };
 }
 
 async function checkPages(source: DocSource, method: string, urls: string[]): Promise<Omit<CheckResult, "name" | "ms">> {

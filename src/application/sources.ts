@@ -3388,11 +3388,11 @@ export const SOURCES: readonly DocSource[] = [
   new DocSource({
     name: "patroni",
     type: "http",
-    url: "https://patroni.readthedocs.io/en/latest/",
+    url: "https://patroni.github.io/latest/",
     format: "html",
     discovery: "toc",
-    discoveryUrl: "https://patroni.readthedocs.io/en/latest/",
-    urlPattern: "patroni\\.readthedocs\\.io/en/latest/",
+    discoveryUrl: "https://patroni.github.io/latest/",
+    urlPattern: "patroni\\.github\\.io/latest/",
   }),
 
   // ─── pgpool ────────────────────────────────────────────────────
