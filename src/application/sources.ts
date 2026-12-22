@@ -4949,7 +4949,8 @@ export const SOURCES: readonly DocSource[] = [
     discovery: "sitemap",
     discoveryUrl: "https://docs.openaq.org/sitemap-index.xml",
     urlPattern: "docs\\.openaq\\.org/",
-    urlExclude: "api/operations/",
+    // The sitemap lists version comparison pages (<version>...latest) that 404.
+    urlExclude: "api/operations/|/version/[^/]*\\.\\.\\.",
   }),
 
   // ─── S3-compatible object storage (MinIO alternatives) ─────────
