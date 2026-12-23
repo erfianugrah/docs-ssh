@@ -1989,6 +1989,34 @@ export const VENDOR_DOCS: readonly VendorDoc[] = [
     url: "https://datasheet.lcsc.com/datasheet/pdf/d292b592987b2b556ebeda25b5137751.pdf",
     vendorRepo: "walsin/mlcc-general-purpose-001ac-approval-sheet-ds.pdf",
   },
+  {
+    vendor: "murata",
+    doc: "JENF243A-0003AC-01",
+    title: "BLM18K / BLM18S chip ferrite bead reference specification",
+    url: "https://datasheet.lcsc.com/datasheet/pdf/2d503a4b167da9bb5d0eb4a3fa711314.pdf",
+    vendorRepo: "murata/blm18k-jenf243a-0003ac-01-lcsc.pdf",
+  },
+  {
+    vendor: "murata",
+    doc: "GCM series",
+    title: "Chip multilayer ceramic capacitors for automotive (catalog, GCM)",
+    url: "https://datasheet.lcsc.com/datasheet/pdf/85f4a41ef4e34047da8bc0c6c562a4a2.pdf",
+    vendorRepo: "murata/gcm-automotive-mlcc-catalog-lcsc.pdf",
+  },
+  {
+    vendor: "viking",
+    doc: "AR series",
+    title: "AR series thin film precision chip resistor",
+    url: "https://datasheet.lcsc.com/datasheet/pdf/1a751e5cacd14ca30f43df4722fba38e.pdf",
+    vendorRepo: "viking/ar-series-rev-e-2016-12-14-lcsc.pdf",
+  },
+  {
+    vendor: "fojan",
+    doc: "FCC series",
+    title: "FCC multilayer chip ceramic capacitor",
+    url: "https://datasheet.lcsc.com/datasheet/pdf/96dc633700d86f8cae045018479f71b7.pdf",
+    vendorRepo: "fojan/fcc-series-mlcc-lcsc.pdf",
+  },
   // hpmicro
   {
     vendor: "hpmicro",
