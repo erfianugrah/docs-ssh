@@ -2017,6 +2017,15 @@ export const VENDOR_DOCS: readonly VendorDoc[] = [
     url: "https://datasheet.lcsc.com/datasheet/pdf/96dc633700d86f8cae045018479f71b7.pdf",
     vendorRepo: "fojan/fcc-series-mlcc-lcsc.pdf",
   },
+  // andes
+  {
+    vendor: "andes",
+    doc: "RISC-V-PROCESSOR-IP-2021",
+    title: "Andes RISC-V Processor IP Solutions (series overview, slides)",
+    rev: "2021-01-28",
+    url: "https://www.andestech.com/wp-content/uploads/Andes-RISC-V-Processor-IP-Solutions_20210128_John-Shih.pdf",
+    vendorRepo: "andes/riscv-processor-ip-solutions-2021-01-28.pdf",
+  },
   // hpmicro
   {
     vendor: "hpmicro",
