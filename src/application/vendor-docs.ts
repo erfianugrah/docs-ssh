@@ -28,6 +28,8 @@
  * repo itself must never be made public.
  */
 
+import { ST_BINARY_DOCS } from "./vendor-docs-st.js";
+
 export interface VendorDoc {
   /** Short vendor key: st, artery, wch, usb-if, nordic, nuvoton, rpi, ... */
   readonly vendor: string;
@@ -287,6 +289,7 @@ export const VENDOR_DOCS: readonly VendorDoc[] = [
     url: "https://www.st.com/resource/en/datasheet/stm32u5g9vj.pdf",
     vendorRepo: "st/stm32u5/stm32u5g9vj.pdf",
   },
+  ...ST_BINARY_DOCS,
 
   // ── Microchip (USB3320/USB3320C ULPI PHY) ──────────────────────
   // www.microchip.com is not blocked, but only the aemDocuments path
@@ -333,6 +336,14 @@ export const VENDOR_DOCS: readonly VendorDoc[] = [
     url: "https://www.ti.com/lit/ds/symlink/ads7953.pdf",
     source: "analog-ic-datasheets",
     vendorRepo: "ti/ads7953.pdf",
+  },
+  {
+    vendor: "ti",
+    doc: "SBAS441C",
+    title: "ADS7865 dual, 12-bit, 3+3 or 2+2 channel, simultaneous sampling ADC",
+    rev: "Rev C",
+    url: "https://www.ti.com/lit/ds/symlink/ads7865.pdf",
+    vendorRepo: "ti/ads7865.pdf",
   },
   {
     vendor: "ti",
@@ -1353,6 +1364,15 @@ export const VENDOR_DOCS: readonly VendorDoc[] = [
     fetch: "https://web.archive.org/web/20250906035449id_/https://www.analog.com/media/en/technical-documentation/data-sheets/1965fb.pdf",
     vendorRepo: "adi/lt1965.pdf",
     source: "power-ic-datasheets",
+  },
+  {
+    vendor: "adi",
+    doc: "AD7938_7939",
+    title: "AD7938/AD7939 8-channel, 1.5 MSPS, 12-bit and 10-bit parallel ADCs with a sequencer",
+    rev: "Rev F",
+    url: "https://www.analog.com/media/en/technical-documentation/data-sheets/AD7938_7939.pdf",
+    fetch: "https://web.archive.org/web/20240717025217id_/https://www.analog.com/media/en/technical-documentation/data-sheets/AD7938_7939.pdf",
+    vendorRepo: "adi/ad7938-ad7939-revf.pdf",
   },
   {
     vendor: "adi",
