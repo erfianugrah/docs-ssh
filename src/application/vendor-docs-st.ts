@@ -60,4 +60,5 @@ export const ST_BINARY_DOCS: readonly VendorDoc[] = [
   row("UM1718", "Rev 51", "user_manual/um1718-stm32cubemx-for-stm32-configuration-and-initialization-c-code-generation-stmicroelectronics.pdf", "um1718-stm32cubemx-rev51.pdf", "STM32CubeMX for STM32 configuration and initialization C code generation"),
   row("UM2407", "Rev 6", "user_manual/um2407-stm32h7-nucleo144-boards-mb1364-stmicroelectronics.pdf", "boards/um2407-stm32h7-nucleo144-boards-mb1364-stmicroelectronics.pdf", "STM32H7 Nucleo-144 boards (MB1364)"),
   row("UM2411", "Rev 8", "user_manual/um2411-discovery-kits-with-stm32h747xi-mcus-stmicroelectronics.pdf", "boards/um2411-discovery-kits-with-stm32h747xi-mcus-stmicroelectronics.pdf", "Discovery kit with STM32H747XI MCU"),
+  row("DB3171", "Rev 21", "data_brief/nucleo-h7s3l8.pdf", "boards/db3171-stm32-nucleo144-boards-rev21.pdf", "STM32 Nucleo-144 boards"),
 ];
