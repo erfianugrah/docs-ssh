@@ -2028,6 +2028,13 @@ export const VENDOR_DOCS: readonly VendorDoc[] = [
     url: "https://www.ti.com/lit/ds/symlink/sn74lvc1g125.pdf",
     vendorRepo: "ti/sn74lvc1g125.pdf",
   },
+  {
+    vendor: "ti",
+    doc: "E2E 1467125 / 5631219",
+    title: "TLA2518 and TLA2528 sampling capacitor reset during averaging (support reply, excerpt)",
+    url: "https://e2e.ti.com/support/data-converters-group/data-converters/f/data-converters-forum/1467125/tla2528-sampling-effect/5631219",
+    vendorRepo: "ti/tla2518-support-sampling-2026-12-27.txt",
+  },
   // geehy
   {
     vendor: "geehy",
