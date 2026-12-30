@@ -330,6 +330,22 @@ export const VENDOR_DOCS: readonly VendorDoc[] = [
   },
   {
     vendor: "ti",
+    doc: "SCES942",
+    title: "TXU0202 Dual-Bit Fixed Direction Voltage-Level Translator with Schmitt-Trigger Inputs and 3-State Outputs",
+    rev: "A",
+    url: "https://www.ti.com/lit/ds/symlink/txu0202.pdf",
+    vendorRepo: "ti/txu0202.pdf",
+  },
+  {
+    vendor: "ti",
+    doc: "SBVM571",
+    title: "TPS70933 Unencrypted PSpice Transient Model",
+    rev: "A",
+    url: "https://www.ti.com/lit/zip/SBVM571A",
+    vendorRepo: "ti/models/tps70933/SBVM571A.zip",
+  },
+  {
+    vendor: "ti",
     doc: "SLAS605",
     title: "ADS79xx Pin Compatible, 12-, 10-, 8-Bit, 1-MSPS, 16-, 12-, 8-, 4-Channel, Single-Ended, Serial Interface ADCs",
     rev: "C",
