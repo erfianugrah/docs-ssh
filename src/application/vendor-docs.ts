@@ -1968,6 +1968,35 @@ export const VENDOR_DOCS: readonly VendorDoc[] = [
     url: "https://documentation.espressif.com/esp32-p4-chip-revision-v1.3_datasheet_en.pdf",
     source: "mcu-datasheets",
   },
+  // Passive parts and headers (2026-12-31): provenance only, not mirrored.
+  {
+    vendor: "hanxia",
+    doc: "pz2.54-1x6p-wt-drawing",
+    title: "HX PZ2.54-1x6P WT pin header drawing",
+    url: "https://atta.szlcsc.com/upload/public/pdf/source/20250227/F2018E3AFEF4F1F943309AC15DB306FC.pdf",
+    vendorRepo: "hanxia/pz2.54-1x6p-wt-drawing.pdf",
+  },
+  {
+    vendor: "littelfuse",
+    doc: "466-series_datasheet",
+    title: "466 Series 1206 Fast-Acting Fuse Datasheet",
+    url: "https://cdn.promelec.ru/upload/items/2023/07/24/466-Series_LittelFuse_.pdf",
+    vendorRepo: "littelfuse/466-ds.pdf",
+  },
+  {
+    vendor: "resi",
+    doc: "ptfr_thin-film-chip-resistor_datasheet",
+    title: "PTFR Series Thin Film Chip Resistor Datasheet",
+    url: "https://s.resistor.today/shop/products/epdf/PTFR.pdf",
+    vendorRepo: "resi/ptfr-thin-film-chip-resistor-ds.pdf",
+  },
+  {
+    vendor: "yageo",
+    doc: "pyu-rt_1-to-0-01_rohs",
+    title: "RT Series Thin Film Chip Resistor Datasheet",
+    url: "https://yageogroup.com/content/Resource%20Library/Datasheet/PYU-RT_1-TO-0-01_ROHS_L.pdf",
+    vendorRepo: "yageo/rt-series-thin-film-ds.pdf",
+  },
   // Network clock board (2026-12-25): provenance only, not mirrored. Micro Crystal's
   // site did not answer that day, so its manual has a pinned capture.
   {
