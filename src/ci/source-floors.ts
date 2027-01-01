@@ -262,6 +262,24 @@ export const API_OVERVIEW_SOURCES: readonly string[] = [
 ];
 
 /**
+ * llms-full sources whose dump names no page URLs, so every page cites the
+ * source URL (checked 2027-01-02). For any other one the daily source check
+ * warns when fewer than half the pages have a URL of their own: cloudflare
+ * lost all of its URLs in 2026-11 and nothing noticed for six weeks.
+ * paradedb has them, but before the text on blog pages and after it on the
+ * others, which the splitter does not read.
+ */
+export const NO_PAGE_URLS: readonly string[] = [
+  "neon",
+  "openai",
+  "paradedb",
+  "porkbun",
+  "react-native",
+  "svelte",
+  "timescaledb",
+];
+
+/**
  * Sources allowed to be absent from the image while an upstream blocks the
  * fetch. The nightly fetch keeps trying them, so they return on their own
  * once unblocked; remove the entry then. Each entry needs a reason + date.

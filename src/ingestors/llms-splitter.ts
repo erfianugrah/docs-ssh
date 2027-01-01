@@ -90,8 +90,13 @@ export function pageUrlFromMarker(raw: string, baseUrl: string): string | undefi
   return u.href;
 }
 
-/** `url:` in a frontmatter block (nextjs), else the page's own "View as Markdown" link (cloudflare). */
+/**
+ * `url:` in a frontmatter block (nextjs), else the page's share image at `<page URL>/og.png`
+ * (cloudflare since 2026-11; one at the site root says nothing about the page), else the page's
+ * own "View as Markdown" link (cloudflare before that).
+ */
 const FM_URL = /^url:\s*(\S+)\s*$/m;
+const FM_PAGE_IMAGE = /^image:\s*["']?(https?:\/\/[^/\s]+\/[^\s"'?]+\/)og\.png(?:\?\S*)?$/m;
 const VIEW_AS_MARKDOWN = /\[View as Markdown\]\((https?:\/\/[^)\s]+)\)/;
 /** A url-only frontmatter block (vitest, vite, bitwarden) that opens the next page. */
 const URL_ONLY_FM = /^(?:URL|url):\s*(\S+)\s*$/;
@@ -298,7 +303,7 @@ export function splitFrontmatterStyle(
           for (let k = i; k <= j; k++) {
             endCharPos += lines[k].length + 1; // +1 for \n
           }
-          const url = yamlContent.match(FM_URL)?.[1];
+          const url = (yamlContent.match(FM_URL) ?? yamlContent.match(FM_PAGE_IMAGE))?.[1];
           fmPositions.push({ start: fmStart, end: endCharPos, title, url });
           i = j + 1;
           charPos = endCharPos;

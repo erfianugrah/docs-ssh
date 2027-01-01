@@ -528,6 +528,23 @@ describe("per-page origin URLs from llms-full markers", () => {
     expect(origins.has("no-marker.md")).toBe(false);
   });
 
+  it("frontmatter image at <page URL>/og.png (cloudflare since 2026-11), a site-wide image ignored", () => {
+    const origins = new Map<string, string>();
+    const page = (title: string, image: string) => ["---", `title: ${title}`, `image: ${image}`, "---", "", `# ${title}`, "", "Body.", ""];
+    const content = [
+      ...page("Limits", "https://developers.cloudflare.com/workers/platform/limits/og.png?v=af13db92b736f112"),
+      ...page("Limits", "https://developers.cloudflare.com/hyperdrive/platform/limits/og.png?v=0"),
+      ...page("Site Wide", "https://developers.cloudflare.com/og.png"),
+      ...page("Other Image", "https://developers.cloudflare.com/workers/cover.png"),
+    ].join("\n");
+    const pages = splitFrontmatterStyle(content, "https://developers.cloudflare.com/", origins);
+    expect([...pages.keys()]).toEqual(["limits.md", "limits-hyperdrive-platform.md", "site-wide.md", "other-image.md"]);
+    expect([...origins]).toEqual([
+      ["limits.md", "https://developers.cloudflare.com/workers/platform/limits/"],
+      ["limits-hyperdrive-platform.md", "https://developers.cloudflare.com/hyperdrive/platform/limits/"],
+    ]);
+  });
+
   it("url-only frontmatter before a heading (vitest, bitwarden); block not left in the previous page", () => {
     const origins = new Map<string, string>();
     const content = [

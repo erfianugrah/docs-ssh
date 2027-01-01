@@ -31,6 +31,7 @@ import { applyUrlSuffix } from "../ingestors/HttpIngestor.js";
 import { UA } from "../ingestors/http-client.js";
 import { splitLlmsFull } from "../ingestors/llms-splitter.js";
 import { convertOpenApiToMarkdown } from "../ingestors/openapi-converter.js";
+import { NO_PAGE_URLS } from "./source-floors.js";
 
 const execFileAsync = promisify(execFile);
 
@@ -221,15 +222,27 @@ async function checkBulk(source: DocSource, method: string): Promise<Omit<CheckR
   const note = source.expectRedirects ? "" : redirectNote(url, res);
   const ctype = res.headers.get("content-type") ?? "";
   if (source.discovery === "llms-full") {
-    const pages = splitLlmsFull(await res.text(), source.url);
+    const origins = new Map<string, string>();
+    const pages = splitLlmsFull(await res.text(), source.url, origins);
     let count = 0;
+    let withUrl = 0;
     for (const p of pages.keys()) {
       if (source.urlPattern && !new RegExp(source.urlPattern).test(p)) continue;
       if (source.urlExclude && new RegExp(source.urlExclude).test(p)) continue;
       count++;
+      if (origins.has(p)) withUrl++;
     }
     if (count === 0) return { method, status: "fail", count, detail: "llms-full split into 0 in-scope pages" };
-    return { method, status: note ? "warn" : "ok", count, detail: [`${count} pages`, note].filter(Boolean).join("; ") };
+    const lost =
+      withUrl < count / 2 && !NO_PAGE_URLS.includes(source.name)
+        ? `only ${withUrl} pages have their own URL (new marker in the dump? see llms-splitter.ts)`
+        : "";
+    return {
+      method,
+      status: note || lost ? "warn" : "ok",
+      count,
+      detail: [`${count} pages`, note, lost].filter(Boolean).join("; "),
+    };
   }
   if (source.discovery === "openapi") {
     const text = await res.text();

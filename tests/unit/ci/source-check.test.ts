@@ -169,6 +169,30 @@ describe("checkSource bulk redirects", () => {
   });
 });
 
+describe("checkSource llms-full page URLs", () => {
+  const check = (name: string, withUrl: number, without: number) => {
+    const page = (i: number, url: string) => `---\ntitle: Page ${i}\n${url}---\n\nBody ${i}.\n`;
+    const dump = Array.from({ length: withUrl + without }, (_, i) => page(i, i < withUrl ? `url: https://e.com/p${i}\n` : "")).join("\n");
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(dump)));
+    return checkSource(
+      new DocSource({ name, type: "http", format: "markdown", url: "https://e.com/", discovery: "llms-full", discoveryUrl: "https://e.com/llms-full.txt" }),
+    );
+  };
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("warns when fewer than half the pages have a URL of their own", async () => {
+    const r = await check("x", 10, 20);
+    expect(r.status).toBe("warn");
+    expect(r.detail).toContain("only 10 pages have their own URL");
+  });
+
+  it("is ok with URLs on most pages, and for a source known to have none", async () => {
+    expect((await check("x", 20, 10)).status).toBe("ok");
+    expect((await check("svelte", 0, 30)).status).toBe("ok");
+  });
+});
+
 describe("checkSource bulk fallback", () => {
   // mysql: Oracle's CDN 403s the primary; the fallback is a pinned capture.
   const texinfo = () =>
