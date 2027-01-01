@@ -143,16 +143,17 @@ jobs:
         # The job rootfs is the CI docker daemon's bounded fs;
         # a fetch run copies ~25G into it (docs/ ~3G + work/ ~22G, measured
         # in the cache volume 2026-11-12), and "Save docs cache"
-        # then writes ~25G of .new copies before the old cache is removed:
-        # ~50G peak on the CI fs, plus build headroom. Fail before copying
-        # rather than ENOSPC halfway through a 2h fetch.
+        # then writes ~25G of .new copies before the old cache is removed.
+        # ZFS compresses them: the fetch runs of 2026-12-18, 21 and 22 took
+        # 40, 33 and 40 GiB at most, other CI jobs included (docs-ssh#74).
+        # Fail before copying rather than ENOSPC halfway through a 2h fetch.
         run: |
           avail_kb=$(df --output=avail / | tail -1 | tr -d ' ')
           avail_gb=$(( avail_kb / 1024 / 1024 ))
           # docs/ restore (~3G) + image build always; work/ (~22G) and the
           # cache save (~25G of .new copies) only when Plan says fetch. The
           # gate runs before Plan, so size for the fetch case.
-          need_gb=60
+          need_gb=50
           echo "available: ${avail_gb}G, need: ${need_gb}G"
           if [ "$avail_gb" -lt "$need_gb" ]; then
             echo "::error::only ${avail_gb}G free on job filesystem; ${need_gb}G needed for docs cache + build context. Clean up old runner artifacts or increase the runner disk."
