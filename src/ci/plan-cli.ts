@@ -7,7 +7,9 @@
  *   node --import tsx/esm src/ci/plan-cli.ts
  */
 import * as fs from "node:fs";
+import * as path from "node:path";
 import { type BuildEvent, parseLastFetch, planBuild } from "./build-plan.js";
+import { treeProblems } from "./tree-problems.js";
 
 const event = (process.env.EVENT ?? "dispatch") as BuildEvent;
 if (!["tag", "schedule", "dispatch"].includes(event)) {
@@ -21,11 +23,13 @@ try {
   // no record = empty cache
 }
 const changed = process.env.FETCHER_CHANGED;
+const last = parseLastFetch(lastText);
 const plan = planBuild({
   event,
   forceRefresh: process.env.FORCE_REFRESH === "true",
-  last: parseLastFetch(lastText),
+  last,
   fetcherChanged: changed === "true" ? true : changed === "false" ? false : null,
+  problems: last ? treeProblems(path.dirname(process.env.LAST_FETCH_FILE ?? "")).problems : [],
   now: new Date(),
 });
 console.error(`build plan: build=${plan.build} fetch=${plan.fetch} maxAge=${plan.docsMaxAge} - ${plan.reason}`);

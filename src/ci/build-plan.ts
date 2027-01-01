@@ -30,6 +30,8 @@ export interface PlanInput {
    * null = could not tell (commit not in history), treated as changed.
    */
   fetcherChanged: boolean | null;
+  /** What the docs gate says about the cached tree; building on it would fail there. */
+  problems?: readonly string[];
   now: Date;
   /** Docs older than this are refetched. Default 20h (daily cadence minus slack). */
   maxAgeHours?: number;
@@ -87,6 +89,10 @@ export function planBuild(input: PlanInput): BuildPlan {
   const ageHours = (input.now.getTime() - fetchedAt) / 3_600_000;
   if (ageHours >= maxAgeHours) {
     return fetchPlan(WARM_MAX_AGE, `docs are ${ageHours.toFixed(1)}h old (>= ${maxAgeHours}h)`);
+  }
+
+  if (input.problems?.length) {
+    return fetchPlan(WARM_MAX_AGE, `cached docs fail the gate (${input.problems.length}: ${input.problems[0]})`);
   }
 
   const fresh = `docs are ${ageHours.toFixed(1)}h old (< ${maxAgeHours}h)`;

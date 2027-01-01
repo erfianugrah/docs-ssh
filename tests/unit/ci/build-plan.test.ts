@@ -29,6 +29,17 @@ describe("planBuild", () => {
     expect(p).toMatchObject({ build: true, fetch: false });
   });
 
+  // Runs 23927 to 27255: azure-aks stood at 348 of 520 files in the cache, and
+  // a repeated run built on it and failed the gate again (docs-ssh#74).
+  it("fresh docs that fail the gate: warm fetch, not a build on them", () => {
+    const problems = ["azure-aks: 348 files, floor is 520", "flyio: 0 files"];
+    for (const event of ["tag", "schedule", "dispatch"] as const) {
+      const p = planBuild({ event, forceRefresh: false, last: last(3), fetcherChanged: false, problems, now });
+      expect(p).toMatchObject({ build: true, fetch: true, docsMaxAge: WARM_MAX_AGE });
+      expect(p.reason).toContain("2: azure-aks: 348 files");
+    }
+  });
+
   it("release that changed fetcher code: full refetch even when fresh", () => {
     const p = planBuild({ event: "tag", forceRefresh: false, last: last(1), fetcherChanged: true, now });
     expect(p).toMatchObject({ build: true, fetch: true, docsMaxAge: 0 });
