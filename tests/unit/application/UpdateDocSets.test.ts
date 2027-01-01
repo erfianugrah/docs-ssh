@@ -472,6 +472,41 @@ describe("UpdateDocSets", () => {
       await fs.rm(tmpDir, { recursive: true });
     });
 
+    // azure-aks, 2026-12-22: 305 of 653 pages got a 429, the other 348 passed
+    // the 50% guard, replaced the full copy and failed the docs gate (floor
+    // 520) on every throttled run after that (docs-ssh#74).
+    it("keeps the previous copy when a fetch is below the source's floor", async () => {
+      const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "uds-reg-"));
+      const outDir = path.join(tmpDir, "out");
+      const source = makeOfflineSource("regtest-floor");
+      const pages = (n: number) =>
+        new Map(Array.from({ length: n }, (_, i) => [`p${i}.md`, new DocFile(`p${i}.md`, `# Page ${i}`)] as const));
+      const run = async (n: number) =>
+        (
+          await new UpdateDocSets({
+            sources: [source],
+            ingestors: [mockIngestor(new DocSet(source, pages(n)))],
+            normalisers: [noopNormaliser],
+            outDir,
+            workDir: path.join(tmpDir, "work"),
+            maxAge: 0,
+            floors: { "regtest-floor": 8 },
+          }).run()
+        )[0];
+      const copy = async () =>
+        (await fs.readdir(path.join(outDir, "regtest-floor"))).filter((f) => f.endsWith(".md") && !f.startsWith("_")).length;
+
+      expect((await run(10)).status).toBe("ok");
+      const throttled = await run(6);
+      expect(throttled.status).toBe("error");
+      expect(throttled.error).toMatch(/6 files, floor is 8/);
+      expect(await copy()).toBe(10);
+      expect((await run(9)).status).toBe("ok");
+      expect(await copy()).toBe(9);
+
+      await fs.rm(tmpDir, { recursive: true });
+    });
+
     // A deliberate config change (at32f405 gained PDFs and
     // grew 68 -> 307) must not read as an upstream regression.
     it("skips the guard when the source config changed since the stamp", async () => {

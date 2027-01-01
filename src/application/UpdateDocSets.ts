@@ -91,6 +91,11 @@ export interface UpdateDocSetsOptions {
    * Set from DOCS_REGRESSION_EXEMPT in src/index.ts.
    */
   regressionExempt?: ReadonlySet<string>;
+  /**
+   * Minimum file count per source. A fetch below it fails and the previous
+   * copy stays: written, it would fail the docs gate on every later run too.
+   */
+  floors?: Readonly<Record<string, number>>;
 }
 
 export interface SourceResult {
@@ -432,6 +437,11 @@ export class UpdateDocSets {
 
       progress.update(source.name, `normalising ${raw.size} files…`);
       const normalised = await this.normalise(raw);
+
+      const floor = this.opts.floors?.[source.name] ?? 0;
+      if (normalised.size < floor) {
+        throw new Error(`below the floor: ${normalised.size} files, floor is ${floor}; the previous copy stays`);
+      }
 
       // Regression guard: if this fetch's file count diverges from the
       // previous successful one by more than the configured ratio

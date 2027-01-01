@@ -16,6 +16,7 @@ import { SOURCES } from "./application/sources.js";
 import { SOURCE_TAGS, buildSourceGroupsPayload } from "./application/source-tags.js";
 import { writeOriginsTsv } from "./application/origins.js";
 import { writeLinksTsv } from "./application/link-graph.js";
+import { SOURCE_FLOORS } from "./ci/source-floors.js";
 
 const OUT_DIR = process.env.DOCS_OUT_DIR ?? path.join(process.cwd(), "docs");
 const WORK_DIR = process.env.DOCS_WORK_DIR ?? path.join(os.tmpdir(), "docs-ssh-work");
@@ -67,6 +68,7 @@ const update = new UpdateDocSets({
   concurrency: CONCURRENCY,
   maxAge: MAX_AGE,
   regressionExempt,
+  floors: SOURCE_FLOORS,
 });
 
 const results = await update.run();
