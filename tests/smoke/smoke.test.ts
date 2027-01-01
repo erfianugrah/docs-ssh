@@ -128,20 +128,20 @@ describe("search index", () => {
     // and HtmlNormaliser's safety net keeps the HTML) won't appear in
     // the index — that's by design, not a bug. Filter out HTML-only
     // sources before asserting.
+    //
+    // One pass over the files and one over the index: a find and an rg per
+    // source took 19-21 s on a busy host, over ssh()'s 15 s limit (docs-ssh#74).
     const raw = ssh(
-      'for src in $(ls -1 /docs/ | grep -v _index); do '
-        + 'mdcount=$(find "/docs/$src" -name "*.md" 2>/dev/null | wc -l); '
-        + 'idxcount=$(rg -c "^$src/" /docs/_index.tsv 2>/dev/null || echo 0); '
-        + 'echo "$src:$mdcount:$idxcount"; '
-        + 'done',
+      'cd /docs && find . -mindepth 2 -name "*.md" | cut -d/ -f2 | sort -u | sed "s/^/md /"; '
+        + 'cut -d/ -f1 /docs/_index.tsv | sort -u | sed "s/^/idx /"',
     );
-    const missing: string[] = [];
-    for (const line of raw.split("\n")) {
-      const [name, md, idx] = line.split(":");
-      if (!name) continue;
-      // Only complain when a source has .md files but no index entries.
-      if (parseInt(md) > 0 && parseInt(idx) === 0) missing.push(name.trim());
-    }
+    const named = (kind: string) =>
+      raw.split("\n").filter((l) => l.startsWith(`${kind} `)).map((l) => l.slice(kind.length + 1));
+    const withPages = named("md");
+    const indexed = new Set(named("idx"));
+    // An empty listing must not pass as "nothing missing".
+    expect(withPages.length).toBeGreaterThan(100);
+    const missing = withPages.filter((name) => !indexed.has(name));
     expect(missing, `Sources with .md files but no index entries: ${missing.join(", ")}`).toHaveLength(0);
   });
 
