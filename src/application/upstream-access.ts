@@ -184,7 +184,16 @@ export const UPSTREAM_ACCESS: Readonly<Record<string, UpstreamAccess>> = {
     since: "2026-08-20",
     checked: "2026-11-22",
     evidence: "IPv6 connect times out (curl -6 too), IPv4 answers; undici hangs on the AAAA route",
-    fallback: "privacy-laws-eu uses rkrattsbaser.gov.se (official consolidated statutes)",
+    fallback:
+      "privacy-laws-europe fetches data.riksdagen.se/dokument/sfs-2018-218.html; the entrypoints raise the address-family attempt timeout to 3000 ms",
+  },
+  "rkrattsbaser.gov.se": {
+    status: "blocked",
+    since: "2026-12-12",
+    checked: "2027-01-02",
+    evidence:
+      "fetch failed in check-sources run 374 and again by 2027-01-01; build 375 shipped 3 files of 8; a probe on 2027-01-02 timed out, also with a longer address attempt; 200 from the dev box on 2026-12-12. data.riksdagen.se answered 200 (29633 chars) with autoSelectFamilyAttemptTimeout 3000 ms, and failed with the default after the IPv6 attempt raced. Cause not established",
+    fallback: "privacy-laws-europe uses data.riksdagen.se/dokument/sfs-2018-218.html (same consolidated statute, through SFS 2026:1589)",
   },
   "www.nxp.com": {
     status: "login",

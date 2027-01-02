@@ -21,9 +21,13 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { SOURCES } from "../application/sources.js";
+import { getDefaultAutoSelectFamilyAttemptTimeout, setDefaultAutoSelectFamilyAttemptTimeout } from "node:net";
 import { UPSTREAM_ACCESS } from "../application/upstream-access.js";
 import { type CheckResult, checkSource, checkUpstream, probeTimeoutMs } from "./source-check.js";
 import { TOLERATED_MISSING } from "./source-floors.js";
+
+// The default 250 ms attempt timeout lets the IPv6 try race out before IPv4 connects.
+setDefaultAutoSelectFamilyAttemptTimeout(Math.max(3000, getDefaultAutoSelectFamilyAttemptTimeout()));
 
 const concurrency = Number(process.env.CHECK_CONCURRENCY ?? 8) || 8;
 const timeoutMs = (Number(process.env.CHECK_TIMEOUT_S ?? 300) || 300) * 1000;

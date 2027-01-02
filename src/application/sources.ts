@@ -5158,11 +5158,9 @@ export const SOURCES: readonly DocSource[] = [
       "https://www.gesetze-im-internet.de/englisch_bdsg/englisch_bdsg.html",
       // France - Loi 78-17 Informatique et Libertes (French, 2021 capture)
       "https://web.archive.org/web/20210123054454id_/https://www.legifrance.gouv.fr/loda/id/JORFTEXT000000886460/",
-      // Sweden - Dataskyddslagen 2018:218 (Swedish). riksdagen.se has a
-      // broken IPv6 route that hangs undici's fetch (curl -6 times out
-      // too); rkrattsbaser.gov.se is the official government
-      // consolidated-statute DB and fetches cleanly.
-      "https://rkrattsbaser.gov.se/sfst?bet=2018:218",
+      // Sweden - Dataskyddslagen 2018:218 (Swedish), consolidated text from
+      // the Riksdag open data site (rkrattsbaser.gov.se timed out, 2026-12/2027-01).
+      "https://data.riksdagen.se/dokument/sfs-2018-218.html",
       // Switzerland - revFADP (fedlex filestore, English translation,
       // in-force 2023-09-01 version; the /eli/cc/2022/491/en landing
       // page is a JS app, the filestore URL is the raw document)

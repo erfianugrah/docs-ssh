@@ -162,3 +162,14 @@ describe("SOURCES configuration", () => {
     expect(personalBlog.paths.length).toBeGreaterThan(0);
   });
 });
+
+describe("card69 privacy-laws Sweden URL", () => {
+  it("card69 uses the riksdagen consolidated statute and keeps the other URLs", () => {
+    const europe = SOURCES.find((s) => s.name === "privacy-laws-europe")!;
+    const canada = SOURCES.find((s) => s.name === "privacy-laws-canada")!;
+    expect(europe.urls).toHaveLength(8);
+    expect(europe.urls).toContain("https://data.riksdagen.se/dokument/sfs-2018-218.html");
+    expect(europe.urls.some((u) => u.includes("rkrattsbaser.gov.se"))).toBe(false);
+    expect(canada.urls).toHaveLength(2);
+  });
+});

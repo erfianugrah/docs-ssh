@@ -13,6 +13,10 @@ import { SOURCE_TAGS, buildSourceGroupsPayload } from "./application/source-tags
 import { writeOriginsTsv } from "./application/origins.js";
 import { writeLinksTsv } from "./application/link-graph.js";
 import { SOURCE_FLOORS } from "./ci/source-floors.js";
+import { getDefaultAutoSelectFamilyAttemptTimeout, setDefaultAutoSelectFamilyAttemptTimeout } from "node:net";
+
+// The default 250 ms attempt timeout lets the IPv6 try race out before IPv4 connects.
+setDefaultAutoSelectFamilyAttemptTimeout(Math.max(3000, getDefaultAutoSelectFamilyAttemptTimeout()));
 
 const OUT_DIR = process.env.DOCS_OUT_DIR ?? path.join(process.cwd(), "docs");
 const WORK_DIR = process.env.DOCS_WORK_DIR ?? path.join(os.tmpdir(), "docs-ssh-work");
