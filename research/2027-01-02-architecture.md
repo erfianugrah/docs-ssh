@@ -1,8 +1,9 @@
 # Architecture review: how the docs are fetched, built and served
 
-Date: 2027-01-02 (docs-ssh#75). Status: final, waiting for the owner's choice.
-Scripts: `research/raw/2027-01-02-architecture/`. Nothing has been rebuilt; the
-owner picks an option first.
+Date: 2027-01-02 (docs-ssh#75). Status: decided on 2 January 2027, the owner
+chose option A. Scripts: `research/raw/2027-01-02-architecture/`. The steps are
+cards: 1 docs-ssh#87, 2 docs-ssh#81, 3 docs-ssh#82, 4 docs-ssh#83, 5 docs-ssh#84,
+6 docs-ssh#85, 7 docs-ssh#86.
 
 The docs server mirrors 502 documentation sources (196,902 pages, 2.5 GB of
 text) and lets agents search and read them over SSH (Secure Shell, a remote
