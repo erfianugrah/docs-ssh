@@ -233,6 +233,27 @@ jobs:
         if: steps.plan.outputs.fetch == 'true'
         run: command -v pdftotext || { apt-get update -qq && apt-get install -y -qq poppler-utils; }
 
+      # docs-ssh#93: archive.org throttles the pinned captures. Copy the pages
+      # the December image holds into work/ (kept in the cache volume), so
+      # src/application/restore-captures.ts can refill what a fetch misses.
+      # The container is only created, never started. A failure leaves the
+      # regular fetch unchanged.
+      - name: Seed restorable captures from the earlier image
+        if: steps.plan.outputs.fetch == 'true'
+        continue-on-error: true
+        run: |
+          seed=/var/tmp/docs-work/restore-seed-f141bb3f39af
+          if [ -f "$seed/.complete" ]; then echo "restore seed: cached"; exit 0; fi
+          mkdir -p "$seed"
+          cid=$(docker create ghcr.io/erfianugrah/docs-ssh@sha256:f141bb3f39af9e78b67dfcaeaf3edb7c9a939e9bab505eb898eb0663cee75bb1) || { echo "restore seed: image unavailable, regular fetch only"; exit 0; }
+          if docker cp "$cid":/docs/privacy-laws-canada "$seed"/ && docker cp "$cid":/docs/privacy-laws-europe "$seed"/; then
+            touch "$seed/.complete"
+            echo "restore seed: copied"
+          else
+            echo "restore seed: copy failed, regular fetch only"
+          fi
+          docker rm "$cid" >/dev/null || true
+
       - name: Fetch docs
         if: steps.plan.outputs.fetch == 'true'
         timeout-minutes: 160

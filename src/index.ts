@@ -12,6 +12,7 @@ import { SOURCES } from "./application/sources.js";
 import { SOURCE_TAGS, buildSourceGroupsPayload } from "./application/source-tags.js";
 import { writeOriginsTsv } from "./application/origins.js";
 import { writeLinksTsv } from "./application/link-graph.js";
+import { restoreCaptures } from "./application/restore-captures.js";
 import { SOURCE_FLOORS } from "./ci/source-floors.js";
 import { getDefaultAutoSelectFamilyAttemptTimeout, setDefaultAutoSelectFamilyAttemptTimeout } from "node:net";
 
@@ -73,6 +74,10 @@ const update = new UpdateDocSets({
 });
 
 const results = await update.run();
+
+// Pages a throttled archive fetch could not refresh come back from the
+// project's own earlier image (docs-ssh#93); never replaces a fetched page.
+await restoreCaptures({ sources, outDir: OUT_DIR, workDir: WORK_DIR, log: console.log });
 
 const successes = results.filter((r) => r.status === "ok");
 const skipped = results.filter((r) => r.status === "skipped");
