@@ -1,0 +1,40 @@
+name: Source age
+
+# The docs gate publishes up to 10 bad sources, and a source that keeps
+# failing to fetch stays live on its previous copy. This reads the live
+# _source_health.json after the 02:00 build and goes red on a source that is
+# too old, missing, short or incomplete, on a report more than 3 days old, and
+# when the report cannot be read (src/ci/source-age.ts, unit-tested in
+# tests/unit/ci/). TOLERATED_MISSING sources never count.
+
+# Email the triggering user (scheduled runs: the repo owner) when a run fails.
+enable-email-notifications: true
+
+on:
+  schedule:
+    - cron: "30 5 * * *"
+  workflow_dispatch:
+
+jobs:
+  age:
+    name: Check source age
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Install pnpm
+        run: npm install -g pnpm@10
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check the live health report
+        env:
+          DOCS_HTTP_URL: https://${{ vars.DOCS_SSH_HOST || 'docs.erfi.io' }}
+        run: node --import tsx/esm src/ci/source-age-cli.ts

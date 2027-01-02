@@ -131,6 +131,8 @@ RUN chmod +x /usr/local/bin/log-cmd /usr/local/bin/entrypoint \
 # Landing page — served by busybox httpd on port 8080
 # Placeholders injected at build time; JS fallback for self-hosted builds.
 # Sources grid populated from build-time _sources.json.
+# _source_health.json (only in gated builds) is served beside it for the
+# daily source-age check.
 ARG VERSION=
 ARG SSH_HOST=localhost
 ARG SSH_PORT=2222
@@ -142,7 +144,8 @@ RUN cp /docs/_sources.json /usr/local/lib/docs-ssh/_sources.json \
  && if [ -n "$VERSION" ]; then sed -i "s/__VERSION__/$VERSION/g" "$PAGE"; fi \
  && if [ "$SSH_HOST" != "localhost" ]; then sed -i "s/__HOST__/$SSH_HOST/g" "$PAGE"; fi \
  && if [ "$SSH_PORT" != "2222" ]; then sed -i "s/__PORT__/$SSH_PORT/g" "$PAGE"; fi \
- && sed -i "s/__HOST__/localhost/g; s/__PORT__/2222/g" "$PAGE"
+ && sed -i "s/__HOST__/localhost/g; s/__PORT__/2222/g" "$PAGE" \
+ && if [ -f /docs/_source_health.json ]; then cp /docs/_source_health.json /usr/local/lib/docs-ssh/; fi
 
 # VERSION (declared as ARG above for the landing page) is surfaced to the
 # MCP server's serverInfo.version at runtime.

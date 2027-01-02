@@ -11,7 +11,9 @@
 import { describe, it, expect, beforeAll } from "vitest";
 import { execSync } from "node:child_process";
 import { SOURCES } from "../../src/application/sources.js";
+import { MAX_BAD_SOURCES } from "../../src/ci/docs-gate.js";
 import { API_OVERVIEW_SOURCES, SOURCE_FLOORS, TOLERATED_MISSING } from "../../src/ci/source-floors.js";
+import { HEALTH_FILE, type HealthReport } from "../../src/ci/source-health.js";
 
 const HOST = process.env.DOCS_SSH_HOST ?? "localhost";
 const PORT = process.env.DOCS_SSH_PORT ?? "2222";
@@ -68,6 +70,11 @@ function parseSources(raw: string): Array<{ name: string; count: number }> {
 let allSources: Array<{ name: string; count: number }> = [];
 let docSources: Array<{ name: string; count: number }> = [];
 let apiSources: Array<{ name: string; count: number }> = [];
+/** null on an image built without the docs gate: nothing is excused then. */
+let health: HealthReport | null = null;
+
+/** The live copy says this source is bad; the gate published it anyway. */
+const isBad = (name: string) => (health?.sources[name]?.state ?? "ok") !== "ok";
 
 beforeAll(() => {
   // Verify connectivity
@@ -79,6 +86,9 @@ beforeAll(() => {
   allSources = parseSources(raw);
   docSources = allSources.filter((s) => !s.name.endsWith("-api"));
   apiSources = allSources.filter((s) => s.name.endsWith("-api"));
+
+  const report = ssh(`cat /docs/${HEALTH_FILE} 2>/dev/null || true`);
+  health = report ? (JSON.parse(report) as HealthReport) : null;
 }, 30_000);
 
 // ─── Every source has files ─────────────────────────────────────────
@@ -93,12 +103,19 @@ describe("source file counts", () => {
     expect(empty, `Empty sources: ${empty.map((s) => s.name).join(", ")}`).toHaveLength(0);
   });
 
+  it(`at most ${MAX_BAD_SOURCES} sources are bad`, () => {
+    const bad = Object.entries(health?.sources ?? {})
+      .filter(([name, s]) => isBad(name) && !s.tolerated)
+      .map(([name]) => name);
+    expect(bad.length, `Bad sources: ${bad.join(", ")}`).toBeLessThanOrEqual(MAX_BAD_SOURCES);
+  });
+
   // A defined source with no directory at all (fetch failed on a cold
   // cache) is invisible to the 0-files check above: run 28 shipped without
   // flyio-api, akamai, ietf-rfc and three more while smoke stayed silent on them.
   it("every source in sources.ts is present", () => {
     const present = new Set(allSources.map((s) => s.name));
-    const missing = SOURCES.map((s) => s.name).filter((n) => !present.has(n) && !TOLERATED_MISSING[n]);
+    const missing = SOURCES.map((s) => s.name).filter((n) => !present.has(n) && !TOLERATED_MISSING[n] && !isBad(n));
     expect(missing, `Missing sources: ${missing.join(", ")}`).toHaveLength(0);
   });
 
@@ -106,7 +123,8 @@ describe("source file counts", () => {
   const expectedMinimums = SOURCE_FLOORS;
 
   for (const [name, min] of Object.entries(expectedMinimums)) {
-    it(`${name} has >= ${min} files`, () => {
+    it(`${name} has >= ${min} files`, (ctx) => {
+      ctx.skip(isBad(name));
       const source = allSources.find((s) => s.name === name);
       expect(source, `source "${name}" not found in: ${allSources.map((s) => s.name).join(", ")}`).toBeDefined();
       expect(source!.count).toBeGreaterThanOrEqual(min);
@@ -211,7 +229,8 @@ describe("API specs", () => {
   });
 
   for (const api of API_OVERVIEW_SOURCES) {
-    it(`${api} has overview.md`, () => {
+    it(`${api} has overview.md`, (ctx) => {
+      ctx.skip(isBad(api));
       const out = ssh(`test -f /docs/${api}/api/overview.md && echo yes || echo no`);
       expect(out).toBe("yes");
     });

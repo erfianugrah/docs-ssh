@@ -170,6 +170,11 @@ jobs:
           # docker cp of a missing path fails; an empty volume is a cold start.
           docker cp "$c":/cache/docs/. docs/ 2>/dev/null || echo "cache: no docs yet (cold start)"
           echo "restored: $(find docs -name '*.md' | wc -l) md files, $(du -sh docs | cut -f1)"
+          # Cold start: no previous copy to fall back on, so the docs gate
+          # lets no bad source through.
+          if [ -z "$(find docs -name '*.md' -print -quit)" ]; then
+            echo "DOCS_GATE_MAX_BAD=0" >> "$GITHUB_ENV"
+          fi
           if [ -f docs/_build.json ]; then echo "last fetch: $(cat docs/_build.json)"; fi
 
       - name: Plan
@@ -278,9 +283,12 @@ jobs:
           sh embed/ci-run.sh docs/_related.tsv "$budget"
 
       # After the cache save (a failed gate keeps the fetch) and before the
-      # build: never replace the live image with one missing a source, holding
-      # an empty one, or below a floor in src/ci/source-floors.ts.
-      - name: Docs gate (every source present, non-empty, above floor)
+      # build. Missing, empty, below-floor (src/ci/source-floors.ts) or
+      # overview-less sources are warned about and published; more than 10
+      # of them (none after a cold start, DOCS_GATE_MAX_BAD above) stops the
+      # build. Empty source directories are removed from this copy of docs/
+      # and docs/_source_health.json is written into the image.
+      - name: Docs gate (report bad sources, stop above the limit)
         if: steps.plan.outputs.build == 'true'
         run: node --import tsx/esm src/ci/gate-cli.ts
         env:

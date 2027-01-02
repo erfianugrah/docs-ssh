@@ -6,6 +6,19 @@
 
 DOCS_ROOT="${1:-/docs}"
 
+# Written by the docs gate; adds each source's last fetch and fault.
+HEALTH="$DOCS_ROOT/_source_health.json"
+
+entry() {
+  if [ -f "$HEALTH" ]; then
+    jq -nc --arg name "$1" --argjson count "$2" --slurpfile h "$HEALTH" \
+      '{name:$name,count:$count}
+       + ($h[0].sources[$name] // {} | {fetchedAt, problem} | with_entries(select(.value != null)))'
+  else
+    jq -nc --arg name "$1" --argjson count "$2" '{name:$name,count:$count}'
+  fi
+}
+
 printf '{"docs":['
 first=1
 for d in "$DOCS_ROOT"/*/; do
@@ -14,7 +27,7 @@ for d in "$DOCS_ROOT"/*/; do
   case "$name" in *-api) continue ;; esac
   count=$(find "$d" -type f | wc -l)
   [ "$first" -eq 0 ] && printf ','
-  jq -nc --arg name "$name" --argjson count "$count" '{name:$name,count:$count}'
+  entry "$name" "$count"
   first=0
 done
 printf '],"api":['
@@ -24,7 +37,7 @@ for d in "$DOCS_ROOT"/*-api/; do
   name=$(basename "$d")
   count=$(find "$d" -type f | wc -l)
   [ "$first" -eq 0 ] && printf ','
-  jq -nc --arg name "$name" --argjson count "$count" '{name:$name,count:$count}'
+  entry "$name" "$count"
   first=0
 done
 printf ']}'
