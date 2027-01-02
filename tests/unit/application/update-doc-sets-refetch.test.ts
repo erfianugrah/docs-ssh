@@ -133,6 +133,26 @@ describe("per-source refetch", () => {
     expect(r.fetched).toBe(false);
   });
 
+  describe("pinned archive captures", () => {
+    const capture = (page: string) => `https://web.archive.org/web/20240621203022id_/https://example.com/${page}`;
+    const old = (extra: Record<string, unknown> = {}) =>
+      stamp({ fetchedAt: new Date(Date.now() - 400 * 24 * HOUR_MS).toISOString(), fileCount: 2, ...extra });
+    const source = { urls: [capture("a"), capture("b")] };
+
+    it("keeps a complete set whatever its age", async () => {
+      const r = await run({ stamp: old(), source });
+      expect(r.status).toBe("skipped");
+      expect(r.after).toBe(r.before);
+    });
+
+    it("refetches an incomplete set, a changed entry and a set with a live page", async () => {
+      expect((await run({ stamp: old({ fileCount: 1 }), source })).fetched).toBe(true);
+      expect((await run({ stamp: old(), source, current: "entry2.code1" })).fetched).toBe(true);
+      const mixed = { urls: [capture("a"), "https://example.com/b"] };
+      expect((await run({ stamp: old(), source: mixed })).fetched).toBe(true);
+    });
+  });
+
   it("keeps the stamp and files when the refetch fails", async () => {
     const r = await run({ stamp: stamp(), current: "entry2.code1", fail: true });
     expect(r.status).toBe("error");

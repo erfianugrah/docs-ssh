@@ -31,6 +31,7 @@ import { applyUrlSuffix } from "../ingestors/HttpIngestor.js";
 import { UA } from "../ingestors/http-client.js";
 import { splitLlmsFull } from "../ingestors/llms-splitter.js";
 import { convertOpenApiToMarkdown } from "../ingestors/openapi-converter.js";
+import { isPinnedCapture } from "../shared/pinned.js";
 import { NO_PAGE_URLS } from "./source-floors.js";
 
 const execFileAsync = promisify(execFile);
@@ -272,11 +273,6 @@ async function checkBulk(source: DocSource, method: string): Promise<Omit<CheckR
  */
 export function isUncounted(status: number, url: string): boolean {
   return (status === 429 && SERIAL_HOSTS.has(hostOf(url))) || status >= 500;
-}
-
-/** A Wayback raw capture pinned to a timestamp: immutable content. */
-export function isPinnedCapture(url: string): boolean {
-  return /^https:\/\/web\.archive\.org\/web\/\d{14}id_\//.test(url);
 }
 
 /**

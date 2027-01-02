@@ -80,7 +80,7 @@ export const SOURCE_FLOORS: Readonly<Record<string, number>> = {
   "raspberrypi-mcu": 240, // 338 sections from 5 PDFs on 2026-12-04
   "raspberrypi-documentation": 18, // 25
   "pico-sdk-src": 300, // 402
-  "hpm-sdk": 3, // 4
+  "hpm-sdk": 440, // 549 on 2027-01-02, sample READMEs since 1.14.0
   // ~80% of the counts after docs-ssh#78 (2027-01-02).
   servarr: 100, // 127
   graphql: 150, // 187

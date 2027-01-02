@@ -7,6 +7,7 @@ import { DocFile } from "../domain/DocFile.js";
 
 const execFileAsync = promisify(execFile);
 import { DocSet, type UpdateResult } from "../domain/DocSet.js";
+import { isCompleteCapture } from "../shared/pinned.js";
 import { walkDir } from "../shared/walkDir.js";
 import { retryWithBackoff } from "../shared/retry.js";
 import type { DocIngestor } from "../domain/DocIngestor.js";
@@ -428,6 +429,11 @@ export class UpdateDocSets {
 
     const reason = prevStamp ? refetchReason(prevStamp, inputHash, floor) : null;
     if (reason) console.log(`[${source.name}] refetch: ${reason}`);
+
+    if (this.maxAge > 0 && prevStamp && !reason && isCompleteCapture(source, prevStamp.fileCount ?? 0)) {
+      progress.done(source.name, "cached (pinned captures)");
+      return this.cached(source.name, prevStamp, inputHash);
+    }
 
     // ─── Freshness check ──────────────────────────────────────────
     try {

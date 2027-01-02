@@ -3,6 +3,7 @@
  * each source was last fetched and what is wrong with it. It ships in the
  * image, where the smoke test and source-age.ts read it.
  */
+import { isCompleteCapture } from "../shared/pinned.js";
 import { type DocsTreeInput, type ProblemKind, findDocsProblems } from "./docs-gate.js";
 
 export const HEALTH_FILE = "_source_health.json";
@@ -13,7 +14,8 @@ export interface SourceHealth {
   /** From the source's .stamp.json; only a real fetch rewrites it. */
   fetchedAt: string | null;
   files: number;
-  maxAgeDays: number;
+  /** null for a complete set of pinned captures, which cannot go stale. */
+  maxAgeDays: number | null;
   state: "ok" | ProblemKind;
   problem?: string;
   /** Reason from TOLERATED_MISSING. */
@@ -40,7 +42,7 @@ export function parseFetchedAt(stampText: string | null): string | null {
 
 export function buildHealth(input: {
   now: Date;
-  sources: readonly { name: string; minRefetchSeconds?: number }[];
+  sources: readonly { name: string; minRefetchSeconds?: number; urls?: readonly string[] }[];
   tree: DocsTreeInput;
   /** Raw .stamp.json text per source; absent or null when there is none. */
   stamps: Readonly<Record<string, string | null>>;
@@ -51,10 +53,11 @@ export function buildHealth(input: {
   for (const source of [...input.sources].sort((a, b) => (a.name < b.name ? -1 : 1))) {
     const own = problems.filter((p) => p.source === source.name);
     const tolerated = input.tree.tolerated?.[source.name];
+    const files = input.tree.counts[source.name] ?? 0;
     sources[source.name] = {
       fetchedAt: parseFetchedAt(input.stamps[source.name] ?? null),
-      files: input.tree.counts[source.name] ?? 0,
-      maxAgeDays: maxAgeDays(source.minRefetchSeconds),
+      files,
+      maxAgeDays: isCompleteCapture(source, files) ? null : maxAgeDays(source.minRefetchSeconds),
       state: own[0]?.kind ?? "ok",
       ...(own.length > 0 && { problem: own.map((p) => p.detail).join("; ") }),
       ...(tolerated !== undefined && { tolerated }),

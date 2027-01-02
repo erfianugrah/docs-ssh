@@ -24,6 +24,23 @@ describe("parseFetchedAt", () => {
   });
 });
 
+describe("buildHealth, pinned captures", () => {
+  it("gives a complete set no maximum age, an incomplete one the usual", () => {
+    const urls = ["a", "b"].map((p) => `https://web.archive.org/web/20240621203022id_/https://example.com/${p}`);
+    const { sources } = buildHealth({
+      now,
+      sources: [
+        { name: "whole", urls, minRefetchSeconds: 30 * 86_400 },
+        { name: "part", urls },
+      ],
+      tree: { counts: { whole: 2, part: 1 }, sourceNames: ["whole", "part"], floors: {}, overviews: {}, apiSources: [] },
+      stamps: {},
+    });
+    expect(sources.whole.maxAgeDays).toBeNull();
+    expect(sources.part.maxAgeDays).toBe(14);
+  });
+});
+
 describe("buildHealth", () => {
   const report = buildHealth({
     now,

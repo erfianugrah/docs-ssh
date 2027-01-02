@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
-import { checkSource, checkUpstream, filterUrls, hostOf, isForeignBlock, isTransientStatus, isPinnedCapture, isUncounted, pickSamples, probeTimeoutMs, samplesStatus } from "../../../src/ci/source-check.js";
+import { checkSource, checkUpstream, filterUrls, hostOf, isForeignBlock, isTransientStatus, isUncounted, pickSamples, probeTimeoutMs, samplesStatus } from "../../../src/ci/source-check.js";
+import { isPinnedCapture } from "../../../src/shared/pinned.js";
 import { DocSource } from "../../../src/domain/DocSource.js";
 
 describe("filterUrls", () => {

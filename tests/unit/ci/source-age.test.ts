@@ -28,6 +28,12 @@ describe("checkSourceHealth", () => {
     expect(found[0].problem).toContain("14 days");
   });
 
+  it("lets a source without a maximum age grow old, but not go bad", () => {
+    const a = entry({ fetchedAt: daysAgo(400), maxAgeDays: null });
+    expect(names(health({ a }))).toEqual([]);
+    expect(names(health({ a: { ...a, state: "short" } }))).toEqual(["a"]);
+  });
+
   it("allows exactly the maximum age", () => {
     expect(names(health({ a: entry({ fetchedAt: daysAgo(14) }) }))).toEqual([]);
   });

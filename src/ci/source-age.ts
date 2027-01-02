@@ -44,7 +44,7 @@ export function checkSourceHealth(health: unknown, now: Date): Finding[] {
     const age = daysSince(fetchedAt);
     if (
       typeof files !== "number" ||
-      typeof maxAgeDays !== "number" ||
+      (maxAgeDays !== null && typeof maxAgeDays !== "number") ||
       typeof state !== "string" ||
       !STATES.includes(state) ||
       (fetchedAt !== null && age === null)
@@ -56,7 +56,7 @@ export function checkSourceHealth(health: unknown, now: Date): Finding[] {
     const faults: string[] = [];
     if (state !== "ok") faults.push(typeof problem === "string" ? problem : state);
     if (age === null && files > 0) faults.push("no fetch time recorded");
-    if (age !== null && age > maxAgeDays) faults.push(`not fetched for more than ${maxAgeDays} days`);
+    if (age !== null && maxAgeDays !== null && age > maxAgeDays) faults.push(`not fetched for more than ${maxAgeDays} days`);
     if (faults.length > 0) report(name, faults.join("; "), age, files);
   }
 
