@@ -1,8 +1,8 @@
 # Architecture review: how the docs are fetched, built and served
 
-Date: 2027-01-02 (docs-ssh#75). Status: DRAFT, the build of 2 January is still
-to be added. Scripts: `research/raw/2027-01-02-architecture/`. Nothing has been
-rebuilt; the owner picks an option first.
+Date: 2027-01-02 (docs-ssh#75). Status: final, waiting for the owner's choice.
+Scripts: `research/raw/2027-01-02-architecture/`. Nothing has been rebuilt; the
+owner picks an option first.
 
 The docs server mirrors 502 documentation sources (196,902 pages, 2.5 GB of
 text) and lets agents search and read them over SSH (Secure Shell, a remote
@@ -13,7 +13,7 @@ pages inside, and replaces the running server with it.
 ## Recommendation
 
 Option A, repair in place, step 1 first. It reaches the first goal with two
-small changes, takes the night from 79 to about 45 minutes, and every step can
+small changes, takes a light night from 79 to about 45 minutes, and every step can
 be taken back alone. Option B (docs on a volume instead of in the image) saves
 about 5 minutes more and most of the nightly traffic, but adds a second thing
 that holds state. Five of A's seven steps are needed for B as well, so starting
@@ -27,6 +27,8 @@ The owner named four goals without ranking them.
 
 76 builds ran in the 60 days to 2 January: 48 worked, 25 failed, 3 were
 cancelled. The live copy was older than a day for about 15 of those days.
+Not counted: the scheduled build of 2 January (run 27674), which went live by
+itself although 25 sources failed. Those 25 kept their previous copy.
 
 | Cause | Builds | State today |
 |---|---|---|
@@ -48,16 +50,17 @@ source is, so one that has failed for weeks looks like any other.
 ### 2. Shorter, lighter builds
 
 A light night (run 27268, 1 January: 37 sources updated, 666 pages new) took
-79 minutes:
+79 minutes. A full refetch (run 27674, 2 January: 476 sources updated, 3,714
+pages new) took 119, after 11 minutes of waiting for the build host:
 
-| Part | Minutes | Needed for 37 sources? |
-|---|---|---|
-| Copy the cache out of its volume and back | 21.7 | no |
-| Fetch | 18.2 | yes; three slow groups take half of it |
-| Link table over all pages | 13.3 | partly |
-| Image build and push | 11.6 | partly; the tree is copied four times on the way |
-| Embeddings, then neighbours over all pages | 10.5 | partly |
-| The rest | 3.5 | yes |
+| Part | Light night, minutes | Full refetch, minutes | Needed for 37 sources? |
+|---|---|---|---|
+| Copy the cache out of its volume and back | 21.7 | 18.3 | no |
+| Fetch | 18.2 | 65.7 | yes; three slow groups take half of it |
+| Link table over all pages | 13.3 | 1.2 | partly |
+| Image build and push | 11.6 | 9.2 | partly; the tree is copied four times on the way |
+| Embeddings, then neighbours over all pages | 10.5 | 18.5 | partly |
+| The rest | 3.5 | 5.7 | yes |
 
 - The cache is copied because the job may not mount the volume itself. The
   embedding step already gets round that: it runs in its own container with the
@@ -65,12 +68,17 @@ A light night (run 27268, 1 January: 37 sources updated, 666 pages new) took
 - The link table reads one page at a time and waits for each. Finding the links
   takes 11 seconds over all pages; the full pass took 139 to 197 s on a
   development machine, and 70 to 100 s when it read 64 pages at once, with a
-  byte-identical table. The build host needs 800 s for the same work.
+  byte-identical table. On the build host it depends on the night: 799 s on the
+  light night, 74 to 164 s on the last three full refetches (22 December to
+  2 January), where the same job had just written nearly every page. So the time
+  most likely goes into reading pages from disk one after the other. One light
+  night is all we have a log of, so this is not proven.
 - Any commit under `src/application` makes the next build fetch all 502 sources
-  again, also when it adds one line to the source list. That takes about two and
-  a half hours and runs into the rate limits of archive.org and
-  learn.microsoft.com (27 failed sources on 1 January). Every source already
-  records a hash of its own settings; the planner does not compare it.
+  again, also when it adds one line to the source list. That takes about two
+  hours and runs into the rate limits of archive.org and, on 1 January,
+  learn.microsoft.com (27 failed sources that day; 25 on 2 January, 17 of them
+  archive.org). Every source already records a hash of its own settings; the
+  planner does not compare it.
 
 What a deploy moves (`image_diff.py`, consecutive published versions):
 
@@ -177,7 +185,7 @@ by the next nightly build, and can be reverted alone.
 | 1 | The gate drops or keeps the last good copy of a bad source and publishes the rest; it stops the build only above 10 bad sources. Each source's last good fetch is published in `_sources.json` | 1 | the 10 gate failures of the last 60 days would all have published |
 | 2 | Fetch, link table and index run in a container on the cache volume, as the embedding step does. A source is written beside the old copy and swapped in | 2, 1 | about 22 minutes and most of the 33 to 40 GB of extra disk |
 | 3 | A changed entry refetches that source only; changed fetch code refetches the sources that use it | 1, 2 | no more full refetch for one new line |
-| 4 | The link table reads pages in parallel | 2 | about half of 13 minutes, likely more |
+| 4 | The link table reads pages in parallel | 2 | about half of 13 minutes on a light night, next to nothing on a full refetch; to be measured on the build host |
 | 5 | The image build copies the tree once, and the program layers are built the same every time | 2 | about 5 minutes, 60 to 85 MB per deploy |
 | 6 | One `search` command on the server for SSH and MCP, with the combined ranking; clients call it. The full-text index is built on a volume when the server starts; until it is ready, search works as today | 3, 4 | 21 instead of 13 first places; one copy of the logic instead of four |
 | 7 | One entry per source (name, tags, minimum count together), totals generated; the daily check reports only what changed since yesterday | 4 | one place to edit, a red morning means something |
@@ -257,7 +265,11 @@ the 25 failed builds.
 
 - One user's agents over one month, and 44 queries labelled by one person. The
   search gain rests on 8 queries.
-- The time table is one light night. OPEN: the full refetch of 2 January.
-- The link table was timed on a development machine; why the build host needs
-  four times as long is not explained.
+- The time table is one light night and one full refetch. The next ordinary
+  night gives a second light one.
+- Parallel reading of the link table was timed on a development machine only. On
+  the build host its gain on a light night is an estimate.
+- The guard of 1 January (a fetch below its minimum count keeps the old copy) was
+  not needed on 2 January; older checks caught all 25 failures. It has unit tests
+  but has not yet saved a real build.
 - The estimate for B's deploy size assumes text compresses to about a quarter.
