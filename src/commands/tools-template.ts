@@ -573,13 +573,12 @@ export const sources = {
   },
   async execute(args: { filter?: string }) {
     const filterCmd = args.filter ? \` | rg -i '\${sq(args.filter)}'\` : ""
-    // Single find → awk group-by source dir. Previously spawned one
-    // find per source (139 subshells on prod) inside a shell for-loop.
-    // -mindepth 2 excludes /docs/_index.tsv and other root-level
-    // metadata files. Sources with 0 files don't appear in the count
-    // map; they're rare in prod but we note the hint anyway.
+    // Counts come from the pre-built /docs/_sources.json: walking the tree
+    // stats every file and takes seconds. Without it, one find + awk
+    // group-by source dir (-mindepth 2 excludes root-level metadata files).
+    // Sources with 0 files are left out either way.
     return ssh(
-      \`find /docs -mindepth 2 -type f 2>/dev/null | awk -F/ '{c[$3]++} END{for (d in c) printf "%s: %d files\\\\n", d, c[d]}' | sort\${filterCmd}\`,
+      \`if [ -s /docs/_sources.json ]; then jq -r '(.docs + .api)[] | select(.count > 0) | .name + ": " + (.count | tostring) + " files"' /docs/_sources.json; else find /docs -mindepth 2 -type f 2>/dev/null | awk -F/ '{c[$3]++} END{for (d in c) printf "%s: %d files\\\\n", d, c[d]}'; fi | sort\${filterCmd}\`,
     )
   },
 }

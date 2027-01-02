@@ -7,10 +7,12 @@
 HOST="${DOCS_SSH_HOST:-localhost}"
 PORT="${DOCS_SSH_PORT:-2222}"
 
+. "$(dirname "$0")/lib/docs.sh"
+
 cat << EOF
 # docs-ssh setup
 
-I'm a documentation server with $(find /docs -mindepth 2 -type f | wc -l) searchable docs across $(ls -1 /docs/ | grep -v '^_' | wc -l) sources: $(ls -1 /docs/ | grep -v '^_' | tr '\n' ', ' | sed 's/,$//' | sed 's/,/, /g').
+I'm a documentation server with $(docs_file_count) searchable docs across $(ls -1 "$DOCS_ROOT"/ | grep -v '^_' | wc -l) sources: $(ls -1 "$DOCS_ROOT"/ | grep -v '^_' | tr '\n' ', ' | sed 's/,$//' | sed 's/,/, /g').
 
 Please set me up in this project. Here's what to do:
 

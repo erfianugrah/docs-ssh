@@ -9,13 +9,18 @@ DOCS_ROOT="${1:-/docs}"
 # Written by the docs gate; adds each source's last fetch and fault.
 HEALTH="$DOCS_ROOT/_source_health.json"
 
+# One du pass; the sources builtin prints these instead of walking the tree.
+SIZES=$(du -sh "$DOCS_ROOT"/*/)
+
 entry() {
+  size=$(printf '%s\n' "$SIZES" | awk -F'\t' -v n="$1" \
+    '{p = $2; sub(/\/+$/, "", p); sub(/.*\//, "", p)} p == n {print $1}')
   if [ -f "$HEALTH" ]; then
-    jq -nc --arg name "$1" --argjson count "$2" --slurpfile h "$HEALTH" \
-      '{name:$name,count:$count}
+    jq -nc --arg name "$1" --argjson count "$2" --arg size "$size" --slurpfile h "$HEALTH" \
+      '{name:$name,count:$count,size:$size}
        + ($h[0].sources[$name] // {} | {fetchedAt, problem} | with_entries(select(.value != null)))'
   else
-    jq -nc --arg name "$1" --argjson count "$2" '{name:$name,count:$count}'
+    jq -nc --arg name "$1" --argjson count "$2" --arg size "$size" '{name:$name,count:$count,size:$size}'
   fi
 }
 

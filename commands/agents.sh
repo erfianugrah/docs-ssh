@@ -15,15 +15,17 @@ HOST="${DOCS_SSH_HOST:-localhost}"
 PORT="${DOCS_SSH_PORT:-2222}"
 USER="docs"
 
+. "$(dirname "$0")/lib/docs.sh"
+
 # Dynamic parts from what's actually in the container
-ALL_SOURCES=$(ls -1 /docs/ | grep -v '^_')
+ALL_SOURCES=$(ls -1 "$DOCS_ROOT"/ | grep -v '^_')
 DOC_SOURCES=$(echo "$ALL_SOURCES" | grep -v '\-api$' | tr '\n' ', ' | sed 's/,$//' | sed 's/,/, /g')
 API_SOURCES=$(echo "$ALL_SOURCES" | grep '\-api$' | tr '\n' ', ' | sed 's/,$//' | sed 's/,/, /g')
 SOURCES=$(echo "$ALL_SOURCES" | tr '\n' ', ' | sed 's/,$//' | sed 's/,/, /g')
 SOURCE_COUNT=$(echo "$ALL_SOURCES" | wc -l | tr -d ' ')
-FILE_COUNT=$(find /docs -mindepth 2 -type f | wc -l | tr -d ' ')
+FILE_COUNT=$(docs_file_count)
 SSH="ssh -p $PORT $USER@$HOST"
-GROUPS_FILE="/docs/_source_groups.json"
+GROUPS_FILE="$DOCS_ROOT/_source_groups.json"
 
 # Generate "Related source groups" from _source_groups.json (or fallback to static)
 generate_source_groups() {
@@ -48,18 +50,18 @@ generate_source_groups() {
 # changes between doc refreshes.
 
 # Doc workflow: postgres "row security" (universal, always present)
-_eg_doc=$(rg -i 'row security' /docs/_index.tsv 2>/dev/null | grep '^postgres/' | head -1 | cut -f1)
+_eg_doc=$(rg -i 'row security' "$DOCS_ROOT/_index.tsv" 2>/dev/null | grep '^postgres/' | head -1 | cut -f1)
 : "${_eg_doc:=postgres/ddl-rowsecurity.md}"
 EG_DOC="/docs/$_eg_doc"
-EG_DOC_H2=$(rg -n '^## ' "$EG_DOC" 2>/dev/null | head -1 | cut -d: -f1)
+EG_DOC_H2=$(rg -n '^## ' "$DOCS_ROOT/$_eg_doc" 2>/dev/null | head -1 | cut -d: -f1)
 : "${EG_DOC_H2:=1}"
 EG_DOC_END=$((EG_DOC_H2 + 34))
 
 # API lookup: cloudflare-api "dns record" (stable, well-known endpoint)
-_eg_api=$(rg -i 'dns.record' /docs/_index.tsv 2>/dev/null | grep '^cloudflare-api/' | head -1 | cut -f1)
+_eg_api=$(rg -i 'dns.record' "$DOCS_ROOT/_index.tsv" 2>/dev/null | grep '^cloudflare-api/' | head -1 | cut -f1)
 : "${_eg_api:=cloudflare-api/api/dns-records-for-a-zone.md}"
 EG_API="/docs/$_eg_api"
-EG_API_GREP=$(rg '^## POST ' "$EG_API" 2>/dev/null | head -1 | sed 's|.*/||; s/ .*//')
+EG_API_GREP=$(rg '^## POST ' "$DOCS_ROOT/$_eg_api" 2>/dev/null | head -1 | sed 's|.*/||; s/ .*//')
 : "${EG_API_GREP:=dns_records}"
 
 # Parse subcommand from SSH_ORIGINAL_COMMAND (e.g. "agents claude" → "claude")
