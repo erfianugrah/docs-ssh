@@ -328,7 +328,9 @@ jobs:
       - name: Build and push Docker image
         if: steps.plan.outputs.build == 'true'
         uses: docker/build-push-action@v7
-        timeout-minutes: 30
+        # 9 to 12 min on a quiet host; run 27717 was cut off at 30 while
+        # exporting, next to other CI jobs (load 27 on 16 threads).
+        timeout-minutes: 60
         with:
           context: .
           push: true
