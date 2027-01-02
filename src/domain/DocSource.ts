@@ -122,7 +122,7 @@ export interface DocSourceConfig {
   readonly deadlineMs?: number;
   /**
    * Minimum seconds between full fetches of this source, applied even on
-   * maxAge=0 builds (fetcher change, manual refresh). For large
+   * maxAge=0 builds (manual refresh) and over a changed entry or code. For large
    * validator-less scrapes of hosts that ban aggressive clients: archwiki
    * refused the runner IP at the TLS layer after two full 2169-page
    * scrapes ~26h apart (2026-11-03/04). To force one anyway, delete the

@@ -6,7 +6,7 @@ import { DocFile } from "../domain/DocFile.js";
  *
  * This is a CROSS-FILE transform — it needs the whole file map to look up
  * partials — so it cannot be a per-file DocNormaliser (which only sees one
- * file). It runs as a DocSet-level pre-pass in UpdateDocSets.normalise,
+ * file). It runs as a DocSet-level pre-pass in normaliseDocSet(),
  * BEFORE per-file normalisation, so the inlined raw MDX is cleaned together
  * with its host page by the MdxNormaliser/MarkdownCleaner passes.
  *

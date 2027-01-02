@@ -11,8 +11,9 @@ name: Build
 #                 them) and fetcher code is unchanged; otherwise fetches
 #   - dispatch  : like tag; input refresh=true forces a full refetch
 # Warm fetches reuse the cache (DOCS_MAX_AGE=36h per source, git clones
-# kept), so only changed sources are refetched; a fetcher-code change forces
-# DOCS_MAX_AGE=0 so every source is regenerated with the new code.
+# kept), so only changed sources are refetched: upstream changes, and sources
+# whose entry or fetch code changed (src/application/input-hash.ts). Only
+# refresh=true sets DOCS_MAX_AGE=0.
 #
 # Cache: docker volume `docs-ssh-cache` on servarr's CI daemon (the job talks
 # to the host daemon via the automounted socket), holding docs/ and work/.

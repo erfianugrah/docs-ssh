@@ -2,19 +2,15 @@ import { describe, it, expect } from "vitest";
 import { DocFile } from "../../../src/domain/DocFile.js";
 import { DocSource } from "../../../src/domain/DocSource.js";
 import { DocSet } from "../../../src/domain/DocSet.js";
-import { UpdateDocSets } from "../../../src/application/UpdateDocSets.js";
+import { normaliseDocSet } from "../../../src/normaliser/pipeline.js";
 import { HtmlNormaliser } from "../../../src/normaliser/HtmlNormaliser.js";
 import { MdxNormaliser } from "../../../src/normaliser/MdxNormaliser.js";
 import { MarkdownCleaner } from "../../../src/normaliser/MarkdownCleaner.js";
 import { ContentSanitiser } from "../../../src/normaliser/ContentSanitiser.js";
 import type { DocNormaliser } from "../../../src/domain/DocNormaliser.js";
-import * as fs from "node:fs/promises";
-import * as path from "node:path";
-import * as os from "node:os";
 
 describe("format-based normaliser routing", () => {
   const normalisers = [new MdxNormaliser(), new HtmlNormaliser(), new MarkdownCleaner(), new ContentSanitiser()];
-  const ingestors = []; // not needed — we test normalise directly
 
   it("applies HtmlNormaliser to .md files when source format is html", async () => {
     const source = new DocSource({
@@ -29,18 +25,7 @@ describe("format-based normaliser routing", () => {
     const files = new Map([["my-post.md", new DocFile("my-post.md", html)]]);
     const set = new DocSet(source, files);
 
-    const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "fmt-test-"));
-
-    const updater = new UpdateDocSets({
-      sources: [source],
-      ingestors,
-      normalisers,
-      outDir: tmpDir,
-      workDir: tmpDir,
-    });
-
-    // Access private normalise method via any cast
-    const normalised = await (updater as any).normalise(set);
+    const normalised = await normaliseDocSet(set, normalisers);
 
     // Should be converted to markdown
     const file = normalised.getFile("my-post.md");
@@ -50,7 +35,6 @@ describe("format-based normaliser routing", () => {
     expect(file!.content).not.toContain("<script>");
     expect(file!.content).not.toContain("<nav>");
 
-    await fs.rm(tmpDir, { recursive: true });
   });
 
   it("does NOT apply HtmlNormaliser to .md files when source format is markdown", async () => {
@@ -65,23 +49,12 @@ describe("format-based normaliser routing", () => {
     const files = new Map([["guide.md", new DocFile("guide.md", md)]]);
     const set = new DocSet(source, files);
 
-    const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "fmt-test-"));
-
-    const updater = new UpdateDocSets({
-      sources: [source],
-      ingestors,
-      normalisers,
-      outDir: tmpDir,
-      workDir: tmpDir,
-    });
-
-    const normalised = await (updater as any).normalise(set);
+    const normalised = await normaliseDocSet(set, normalisers);
     const file = normalised.getFile("guide.md");
     expect(file).toBeDefined();
     // Content should be unchanged — no normaliser should touch it
     expect(file!.content).toBe(md);
 
-    await fs.rm(tmpDir, { recursive: true });
   });
 
   it("applies HtmlNormaliser and produces useful output from real HTML", async () => {
@@ -111,17 +84,7 @@ describe("format-based normaliser routing", () => {
     const files = new Map([["dynamic-workers.md", new DocFile("dynamic-workers.md", html)]]);
     const set = new DocSet(source, files);
 
-    const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "fmt-test-"));
-
-    const updater = new UpdateDocSets({
-      sources: [source],
-      ingestors,
-      normalisers,
-      outDir: tmpDir,
-      workDir: tmpDir,
-    });
-
-    const normalised = await (updater as any).normalise(set);
+    const normalised = await normaliseDocSet(set, normalisers);
     const file = normalised.getFile("dynamic-workers.md");
     expect(file).toBeDefined();
 
@@ -140,7 +103,6 @@ describe("format-based normaliser routing", () => {
     expect(file!.content).not.toContain("<!DOCTYPE");
     expect(file!.content).not.toContain("<body>");
 
-    await fs.rm(tmpDir, { recursive: true });
   });
 
   it("drops the file when normalising RSC pages produces too little output", async () => {
@@ -165,24 +127,13 @@ describe("format-based normaliser routing", () => {
     const files = new Map([["rsc-post.md", new DocFile("rsc-post.md", rscHtml)]]);
     const set = new DocSet(source, files);
 
-    const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "fmt-test-"));
-
-    const updater = new UpdateDocSets({
-      sources: [source],
-      ingestors,
-      normalisers,
-      outDir: tmpDir,
-      workDir: tmpDir,
-    });
-
-    const normalised = await (updater as any).normalise(set);
+    const normalised = await normaliseDocSet(set, normalisers);
     // The dropped page must not survive under ANY name - neither the
     // original .md path nor a renamed .html path.
     expect(normalised.getFile("rsc-post.md")).toBeUndefined();
     expect(normalised.getFile("rsc-post.html")).toBeUndefined();
     expect(normalised.files.size).toBe(0);
 
-    await fs.rm(tmpDir, { recursive: true });
   });
 
   // ─── Pass 1: MdxNormaliser ──────────────────────────────────────────
@@ -210,17 +161,7 @@ Regular paragraph.`;
     const files = new Map([["guide.md", new DocFile("guide.md", mdx)]]);
     const set = new DocSet(source, files);
 
-    const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "fmt-test-"));
-
-    const updater = new UpdateDocSets({
-      sources: [source],
-      ingestors,
-      normalisers,
-      outDir: tmpDir,
-      workDir: tmpDir,
-    });
-
-    const normalised = await (updater as any).normalise(set);
+    const normalised = await normaliseDocSet(set, normalisers);
     const file = normalised.getFile("guide.md");
     expect(file).toBeDefined();
     // Import should be stripped
@@ -231,7 +172,6 @@ Regular paragraph.`;
     expect(file!.content).toContain("# Guide");
     expect(file!.content).toContain("Regular paragraph");
 
-    await fs.rm(tmpDir, { recursive: true });
   });
 
   // ─── Pass 3: MarkdownCleaner runs after format conversion ──────────
@@ -258,17 +198,7 @@ Regular paragraph.`;
     const files = new Map([["api-guide.md", new DocFile("api-guide.md", html)]]);
     const set = new DocSet(source, files);
 
-    const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "fmt-test-"));
-
-    const updater = new UpdateDocSets({
-      sources: [source],
-      ingestors,
-      normalisers,
-      outDir: tmpDir,
-      workDir: tmpDir,
-    });
-
-    const normalised = await (updater as any).normalise(set);
+    const normalised = await normaliseDocSet(set, normalisers);
     const file = normalised.getFile("api-guide.md");
     expect(file).toBeDefined();
     // HtmlNormaliser converted HTML → markdown
@@ -279,7 +209,6 @@ Regular paragraph.`;
     expect(file!.content).not.toContain("Was this helpful");
     expect(file!.content).not.toContain("ld+json");
 
-    await fs.rm(tmpDir, { recursive: true });
   });
 
   // ─── Pass 3: ContentSanitiser runs after cleanup ────────────────────
@@ -297,17 +226,7 @@ Regular paragraph.`;
     const files = new Map([["dirty.md", new DocFile("dirty.md", content)]]);
     const set = new DocSet(source, files);
 
-    const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "fmt-test-"));
-
-    const updater = new UpdateDocSets({
-      sources: [source],
-      ingestors,
-      normalisers,
-      outDir: tmpDir,
-      workDir: tmpDir,
-    });
-
-    const normalised = await (updater as any).normalise(set);
+    const normalised = await normaliseDocSet(set, normalisers);
     const file = normalised.getFile("dirty.md");
     expect(file).toBeDefined();
     // ANSI codes stripped
@@ -317,7 +236,6 @@ Regular paragraph.`;
     expect(file!.content).not.toContain("\x00");
     expect(file!.content).toContain("null byte");
 
-    await fs.rm(tmpDir, { recursive: true });
   });
 
   // ─── Title preservation through full pipeline ───────────────────────
@@ -340,16 +258,7 @@ The perception of time has changed.`;
     const files = new Map([["post.mdx", new DocFile("post.mdx", mdx)]]);
     const set = new DocSet(source, files);
 
-    const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "fmt-test-"));
-    const updater = new UpdateDocSets({
-      sources: [source],
-      ingestors,
-      normalisers,
-      outDir: tmpDir,
-      workDir: tmpDir,
-    });
-
-    const normalised = await (updater as any).normalise(set);
+    const normalised = await normaliseDocSet(set, normalisers);
     const file = normalised.getFile("post.md");
     expect(file).toBeDefined();
     // Title from frontmatter should be injected as H1
@@ -359,7 +268,6 @@ The perception of time has changed.`;
     // Original content preserved
     expect(file!.content).toContain("perception of time");
 
-    await fs.rm(tmpDir, { recursive: true });
   });
 
   // ─── Pre-normalised content bypass (content-negotiated markdown) ──
@@ -395,16 +303,7 @@ copies _own_ properties. Backslash: \\n is a newline.
     ]);
     const set = new DocSet(source, files);
 
-    const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "fmt-test-"));
-    const updater = new UpdateDocSets({
-      sources: [source],
-      ingestors,
-      normalisers,
-      outDir: tmpDir,
-      workDir: tmpDir,
-    });
-
-    const normalised = await (updater as any).normalise(set);
+    const normalised = await normaliseDocSet(set, normalisers);
     const file = normalised.getFile("post.md");
     expect(file).toBeDefined();
 
@@ -419,7 +318,6 @@ copies _own_ properties. Backslash: \\n is a newline.
     expect(file!.content).not.toContain("\\\\n");
     expect(file!.content).not.toContain("\\_");
 
-    await fs.rm(tmpDir, { recursive: true });
   });
 
   it("still runs Pass 3 cleanup on pre-normalised content", async () => {
@@ -446,16 +344,7 @@ copies _own_ properties. Backslash: \\n is a newline.
     ]);
     const set = new DocSet(source, files);
 
-    const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "fmt-test-"));
-    const updater = new UpdateDocSets({
-      sources: [source],
-      ingestors,
-      normalisers,
-      outDir: tmpDir,
-      workDir: tmpDir,
-    });
-
-    const normalised = await (updater as any).normalise(set);
+    const normalised = await normaliseDocSet(set, normalisers);
     const file = normalised.getFile("page.md");
     expect(file).toBeDefined();
 
@@ -466,7 +355,6 @@ copies _own_ properties. Backslash: \\n is a newline.
     expect(file!.content).not.toContain("\x1b[");
     expect(file!.content).not.toContain("\x00");
 
-    await fs.rm(tmpDir, { recursive: true });
   });
 
   it("does NOT double-run MarkdownCleaner on markdown-format sources (Pass 2 fix)", async () => {
@@ -500,26 +388,16 @@ copies _own_ properties. Backslash: \\n is a newline.
     ]);
     const set = new DocSet(source, files);
 
-    const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "fmt-test-"));
-    const updater = new UpdateDocSets({
-      sources: [source],
-      ingestors,
-      normalisers: [
-        new MdxNormaliser(),
-        new HtmlNormaliser(),
-        countingCleaner, // would have run twice per file before the fix
-        new ContentSanitiser(),
-      ],
-      outDir: tmpDir,
-      workDir: tmpDir,
-    });
-
-    await (updater as any).normalise(set);
+    await normaliseDocSet(set, [
+      new MdxNormaliser(),
+      new HtmlNormaliser(),
+      countingCleaner, // would have run twice per file before the fix
+      new ContentSanitiser(),
+    ]);
 
     // Exactly 2 invocations (one per file in Pass 3), not 4.
     expect(cleanerCallCount).toBe(2);
 
-    await fs.rm(tmpDir, { recursive: true });
   });
 
   it("Pass 2 still routes .mdx files in markdown-format sources to MdxNormaliser", async () => {
@@ -547,23 +425,13 @@ Regular text.`;
     ]);
     const set = new DocSet(source, files);
 
-    const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "fmt-test-"));
-    const updater = new UpdateDocSets({
-      sources: [source],
-      ingestors,
-      normalisers,
-      outDir: tmpDir,
-      workDir: tmpDir,
-    });
-
-    const normalised = await (updater as any).normalise(set);
+    const normalised = await normaliseDocSet(set, normalisers);
     const file = normalised.getFile("page.md"); // MdxNormaliser renames
     expect(file).toBeDefined();
     expect(file!.content).not.toContain("import");
     expect(file!.content).not.toContain("<Card");
     expect(file!.content).toContain("# Title");
 
-    await fs.rm(tmpDir, { recursive: true });
   });
 
   it("mixed preNormalised and HTML files in one DocSet are handled per-file", async () => {
@@ -595,16 +463,7 @@ Regular text.`;
     ]);
     const set = new DocSet(source, files);
 
-    const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "fmt-test-"));
-    const updater = new UpdateDocSets({
-      sources: [source],
-      ingestors,
-      normalisers,
-      outDir: tmpDir,
-      workDir: tmpDir,
-    });
-
-    const normalised = await (updater as any).normalise(set);
+    const normalised = await normaliseDocSet(set, normalisers);
 
     // Markdown file: untouched by Pass 1, underscores in URL preserved.
     const md = normalised.getFile("markdown-page.md");
@@ -617,7 +476,6 @@ Regular text.`;
     expect(html!.content).toContain("**Turndown**");
     expect(html!.content).not.toContain("<strong>");
 
-    await fs.rm(tmpDir, { recursive: true });
   });
 
   it("HTML <title> survives full pipeline as H1", async () => {
@@ -634,16 +492,7 @@ Regular text.`;
     const files = new Map([["deploy.md", new DocFile("deploy.md", html)]]);
     const set = new DocSet(source, files);
 
-    const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "fmt-test-"));
-    const updater = new UpdateDocSets({
-      sources: [source],
-      ingestors,
-      normalisers,
-      outDir: tmpDir,
-      workDir: tmpDir,
-    });
-
-    const normalised = await (updater as any).normalise(set);
+    const normalised = await normaliseDocSet(set, normalisers);
     const file = normalised.getFile("deploy.md");
     expect(file).toBeDefined();
     // Title should be injected with site suffix stripped, hyphen preserved
@@ -653,6 +502,5 @@ Regular text.`;
     // Content preserved
     expect(file!.content).toContain("Deploy your application");
 
-    await fs.rm(tmpDir, { recursive: true });
   });
 });

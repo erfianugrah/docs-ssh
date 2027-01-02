@@ -11,12 +11,10 @@ import { walkDir } from "../shared/walkDir.js";
 import { retryWithBackoff } from "../shared/retry.js";
 import type { DocIngestor } from "../domain/DocIngestor.js";
 import type { DocNormaliser } from "../domain/DocNormaliser.js";
-import { resolvePartials } from "../normaliser/resolvePartials.js";
-import { resolveDocusaurusImports } from "../normaliser/resolveDocusaurusImports.js";
+import { normaliseDocSet } from "../normaliser/pipeline.js";
 import { collectOrigins } from "./origins.js";
-import type { DocSource, DocFormat } from "../domain/DocSource.js";
+import type { DocSource } from "../domain/DocSource.js";
 
-const FORMAT_VALUES: readonly DocFormat[] = ["html", "mdx", "markdown", "godoc", "txt"];
 const UA = "docs-ssh/0.8 (freshness-check; +https://github.com/erfianugrah/docs-ssh)";
 const HEAD_TIMEOUT = 10_000;
 const HEAD_RETRIES = 2;
@@ -32,11 +30,6 @@ async function fetchHead(url: string): Promise<Response> {
       }),
     { retries: HEAD_RETRIES },
   );
-}
-
-/** Returns true if the normaliser is a format converter (HTML→MD, MDX→MD) */
-function isFormatConverter(n: DocNormaliser): boolean {
-  return FORMAT_VALUES.some((f) => n.supportsFormat(f));
 }
 
 /**
@@ -96,6 +89,12 @@ export interface UpdateDocSetsOptions {
    * copy stays: written, it would fail the docs gate on every later run too.
    */
   floors?: Readonly<Record<string, number>>;
+  /**
+   * "<entry>.<code>" hash of what produces a source's output
+   * (application/input-hash.ts). A cached copy made from another one is
+   * refetched inside the maxAge window.
+   */
+  inputHash?: (source: DocSource) => string;
 }
 
 export interface SourceResult {
@@ -104,6 +103,25 @@ export interface SourceResult {
   diff?: UpdateResult;
   version?: string;
   error?: string;
+}
+
+/** True when no source was updated or cached: nothing worth publishing. */
+export function allFailed(results: readonly SourceResult[]): boolean {
+  return results.every((r) => r.status === "error");
+}
+
+/** Why a cached copy cannot be trusted whatever its age, or null. */
+function refetchReason(stamp: StampData, inputHash: string | undefined, floor: number): string | null {
+  if (inputHash && stamp.inputHash && inputHash !== stamp.inputHash) {
+    const [entry, code] = inputHash.split(".");
+    const [oldEntry, oldCode] = stamp.inputHash.split(".");
+    const changed = [entry !== oldEntry && "entry", code !== oldCode && "code"].filter(Boolean);
+    return `${changed.join(" and ")} changed`;
+  }
+  if (stamp.fileCount !== undefined && stamp.fileCount < floor) {
+    return `${stamp.fileCount} files, floor is ${floor}`;
+  }
+  return null;
 }
 
 /**
@@ -134,6 +152,8 @@ interface StampData {
    * PDFs, a wider urlPattern) and the size guard does not apply.
    */
   configHash?: string;
+  /** opts.inputHash of the fetcher that produced this copy. */
+  inputHash?: string;
   /**
    * Content-negotiation outcome counts from the previous fetch.
    * Used to detect adoption-rate drift — e.g. an upstream disabling
@@ -294,6 +314,7 @@ export class UpdateDocSets {
   private readonly maxAge: number;
   private readonly sourceDeadline: number;
   private readonly regressionThreshold: number;
+  private inputHashes = new Map<string, string>();
 
   constructor(private readonly opts: UpdateDocSetsOptions) {
     this.concurrency = opts.concurrency ?? 6;
@@ -305,6 +326,10 @@ export class UpdateDocSets {
   async run(): Promise<SourceResult[]> {
     const results: SourceResult[] = [];
     const total = this.opts.sources.length;
+
+    // All up front: a hash that cannot be computed stops the run before any fetch.
+    const { inputHash } = this.opts;
+    if (inputHash) this.inputHashes = new Map(this.opts.sources.map((s) => [s.name, inputHash(s)]));
 
     for (let i = 0; i < total; i += this.concurrency) {
       const batch = this.opts.sources.slice(i, i + this.concurrency);
@@ -386,6 +411,8 @@ export class UpdateDocSets {
     // guard both want it. Cheap (single file read) but a redundant
     // re-read here was masking the data flow between the two phases.
     const prevStamp = await this.readStamp(source.name);
+    const inputHash = this.inputHashes.get(source.name);
+    const floor = this.opts.floors?.[source.name] ?? 0;
 
     // ─── Refetch floor (per source, ignores maxAge) ───────────────
     if (source.minRefetchSeconds && prevStamp) {
@@ -395,13 +422,16 @@ export class UpdateDocSets {
         const floorH = Math.round(source.minRefetchSeconds / 3600);
         console.log(`[${source.name}] refetch floor: cached ${ageH}h ago (floor ${floorH}h)`);
         progress.done(source.name, `cached (floor, ${ageH}h ago)`);
-        return { source: source.name, status: "skipped" };
+        return this.cached(source.name, prevStamp, inputHash);
       }
     }
 
+    const reason = prevStamp ? refetchReason(prevStamp, inputHash, floor) : null;
+    if (reason) console.log(`[${source.name}] refetch: ${reason}`);
+
     // ─── Freshness check ──────────────────────────────────────────
     try {
-      if (this.maxAge > 0 && prevStamp) {
+      if (this.maxAge > 0 && prevStamp && !reason) {
         const ageMs = Date.now() - new Date(prevStamp.fetchedAt).getTime();
         if (ageMs < this.maxAge * 1000) {
           progress.update(source.name, "checking freshness…");
@@ -409,7 +439,7 @@ export class UpdateDocSets {
           if (verdict === "fresh") {
             const mins = Math.round(ageMs / 60_000);
             progress.done(source.name, `cached (${mins}min ago)`);
-            return { source: source.name, status: "skipped" };
+            return await this.cached(source.name, prevStamp, inputHash);
           }
           if (verdict === "unknown") {
             // Cannot-determine is not changed: trust the cache for the
@@ -421,7 +451,7 @@ export class UpdateDocSets {
               `[${source.name}] no remote validators; trusting cache (age ${ageH}h of ${windowH}h window)`,
             );
             progress.done(source.name, `cached (unverifiable, ${ageH}h ago)`);
-            return { source: source.name, status: "skipped" };
+            return await this.cached(source.name, prevStamp, inputHash);
           }
           // "changed" -> a validator differed; fall through to full fetch.
         }
@@ -436,9 +466,8 @@ export class UpdateDocSets {
       const raw = await ingestor.ingest(source, this.opts.workDir, signal);
 
       progress.update(source.name, `normalising ${raw.size} files…`);
-      const normalised = await this.normalise(raw);
+      const normalised = await normaliseDocSet(raw, this.opts.normalisers);
 
-      const floor = this.opts.floors?.[source.name] ?? 0;
       if (normalised.size < floor) {
         throw new Error(`below the floor: ${normalised.size} files, floor is ${floor}; the previous copy stays`);
       }
@@ -498,6 +527,7 @@ export class UpdateDocSets {
       const stampData = await this.captureFreshness(source, normalised.version);
       stampData.fileCount = normalised.size;
       stampData.configHash = configHash;
+      stampData.inputHash = inputHash;
       if (normalised.negotiation) {
         stampData.negotiation = { ...normalised.negotiation };
       }
@@ -515,6 +545,15 @@ export class UpdateDocSets {
       progress.error(source.name, message.slice(0, 50));
       return { source: source.name, status: "error", error: message };
     }
+  }
+
+  /**
+   * Skip as cached. A stamp from before inputHash counts as unchanged and
+   * gets the current one, so that later changes are seen.
+   */
+  private async cached(name: string, stamp: StampData, inputHash: string | undefined): Promise<SourceResult> {
+    if (inputHash && !stamp.inputHash) await this.writeStamp(name, { ...stamp, inputHash });
+    return { source: name, status: "skipped" };
   }
 
   // ─── Remote freshness detection ─────────────────────────────────
@@ -640,94 +679,6 @@ export class UpdateDocSets {
     const p = this.stampPath(sourceName);
     await fs.mkdir(path.dirname(p), { recursive: true });
     await fs.writeFile(p, JSON.stringify(data), "utf-8");
-  }
-
-  // ─── Normalisation pipeline (unchanged) ─────────────────────────
-
-  private async normalise(set: DocSet): Promise<DocSet> {
-    const normalised = new Map<string, DocFile>();
-    // Pages dropped by a format converter (currently: HtmlNormaliser's
-    // empty-conversion guard for RSC/SPA app shells). Tracked so the
-    // fetch log surfaces silent content loss per source.
-    const dropped: string[] = [];
-
-    // Cross-file pre-pass: resolve Docusaurus `import` partials (inlines
-    // content into host pages and drops `_*.mdx` files). Must run BEFORE
-    // per-file normalisation so the inlined raw MDX is cleaned together
-    // with its host page.
-    let sourceFiles = set.source.resolveDocusaurusImports
-      ? resolveDocusaurusImports(set.files)
-      : set.files;
-
-    // Cross-file pre-pass: inline `<$Partial>` transclusions and drop the
-    // `_partials/**` fragments. Must run BEFORE per-file normalisation so the
-    // inlined raw MDX is cleaned together with its host page.
-    sourceFiles = set.source.resolvePartials
-      ? resolvePartials(sourceFiles)
-      : sourceFiles;
-
-    for (const [, file] of sourceFiles) {
-      let current: DocFile | null = file;
-
-      // Pass 1: format-based normalisation (HTML→md, MDX→md).
-      // Skipped when the ingestor already received content in the target
-      // format (e.g. an upstream that honoured Accept: text/markdown — see
-      // HttpIngestor.fetchPage). Pass 3 cleanup normalisers still run.
-      const formatNormaliser = this.opts.normalisers.find((n) =>
-        n.supportsFormat(set.source.format),
-      );
-      if (formatNormaliser && !current.preNormalised) {
-        current = await formatNormaliser.normalise(current, set.source);
-      }
-
-      // Pass 2: extension-based fallback for format converters only.
-      // Picks an MdxNormaliser/HtmlNormaliser by file extension when
-      // the source's declared format didn't match any (e.g. an `.mdx`
-      // file inside a `format: "markdown"` source).
-      //
-      // Must be restricted to format converters — otherwise on
-      // markdown/openapi-format sources (no Pass 1 converter), Pass 2
-      // would happily pick MarkdownCleaner via supports() and Pass 3
-      // would then run it again, double-cleaning every file.
-      if (current && !formatNormaliser) {
-        const extNormaliser = this.opts.normalisers.find(
-          (n) => isFormatConverter(n) && n.supports(current as DocFile),
-        );
-        if (extNormaliser) {
-          current = await extNormaliser.normalise(current, set.source);
-        }
-      }
-
-      // Pass 3: cleanup normalisers (MarkdownCleaner etc.) — runs on all .md files
-      // Skip format converters (they already ran in pass 1/2) — identified by
-      // supportsFormat returning true for any format.
-      for (const cleaner of this.opts.normalisers) {
-        if (!current) break;
-        if (isFormatConverter(cleaner)) continue;
-        if (cleaner.supports(current)) {
-          current = await cleaner.normalise(current);
-        }
-      }
-
-      if (!current) {
-        dropped.push(file.path);
-        continue;
-      }
-      normalised.set(current.path, current);
-    }
-
-    if (dropped.length > 0) {
-      const shown = dropped.slice(0, 5).join(", ");
-      const more = dropped.length > 5 ? ` (+${dropped.length - 5} more)` : "";
-      console.warn(
-        `  [${set.source.name}] dropped ${dropped.length} empty-conversion page(s): ${shown}${more}`,
-      );
-    }
-
-    // Pass `negotiation` through — captured by the ingestor before
-    // normalisation, must survive the new DocSet construction so the
-    // stamp can persist it and drift detection has a baseline.
-    return new DocSet(set.source, normalised, set.fetchedAt, set.version, set.negotiation);
   }
 
   // ─── Write to disk (unchanged) ──────────────────────────────────

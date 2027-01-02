@@ -42,7 +42,7 @@ export interface BuildPlan {
   build: boolean;
   /** Run pnpm fetch-docs before building. */
   fetch: boolean;
-  /** DOCS_MAX_AGE for the fetch: 0 refetches every source, WARM_MAX_AGE lets fresh sources skip. */
+  /** DOCS_MAX_AGE for the fetch: 0 (manual refresh) refetches every source, WARM_MAX_AGE lets fresh sources skip. */
   docsMaxAge: number;
   reason: string;
 }
@@ -50,7 +50,7 @@ export interface BuildPlan {
 /** Per-source trust window on a warm cache (36h, what the old Composer pipeline used). */
 export const WARM_MAX_AGE = 129_600;
 
-/** Paths whose change alters fetch output, so cached docs are stale regardless of age. */
+/** Paths whose change can alter fetch output, so a fetch runs however young the docs are. */
 export const FETCHER_PATHS = [
   "src/ingestors",
   "src/normaliser",
@@ -77,9 +77,10 @@ export function planBuild(input: PlanInput): BuildPlan {
   const fetchedAt = new Date(input.last.fetchedAt).getTime();
   if (Number.isNaN(fetchedAt)) return fetchPlan(WARM_MAX_AGE, "docs cache record is unreadable");
 
+  // Warm: the fetch refetches the sources whose entry or code hash moved.
   if (input.fetcherChanged !== false) {
     return fetchPlan(
-      0,
+      WARM_MAX_AGE,
       input.fetcherChanged === null
         ? `cannot diff fetcher code against ${input.last.commit.slice(0, 7)}`
         : `fetcher code changed since ${input.last.commit.slice(0, 7)}`,

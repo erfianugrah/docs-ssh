@@ -40,20 +40,25 @@ describe("planBuild", () => {
     }
   });
 
-  it("release that changed fetcher code: full refetch even when fresh", () => {
+  it("release that changed fetcher code: warm fetch even when fresh", () => {
     const p = planBuild({ event: "tag", forceRefresh: false, last: last(1), fetcherChanged: true, now });
-    expect(p).toMatchObject({ build: true, fetch: true, docsMaxAge: 0 });
-    expect(p.reason).toContain("abc1234");
+    expect(p).toMatchObject({ build: true, fetch: true, docsMaxAge: WARM_MAX_AGE });
+    expect(p.reason).toContain("fetcher code changed since abc1234");
   });
 
-  it("schedule also refetches after unreleased fetcher changes on main", () => {
-    const p = planBuild({ event: "schedule", forceRefresh: false, last: last(2), fetcherChanged: true, now });
-    expect(p).toMatchObject({ build: true, fetch: true, docsMaxAge: 0 });
+  it("schedule and dispatch also fetch after fetcher changes on fresh docs", () => {
+    for (const event of ["schedule", "dispatch"] as const) {
+      const p = planBuild({ event, forceRefresh: false, last: last(2), fetcherChanged: true, now });
+      expect(p).toMatchObject({ build: true, fetch: true, docsMaxAge: WARM_MAX_AGE });
+    }
   });
 
   it("unknown diff (commit not in history) counts as changed", () => {
-    const p = planBuild({ event: "tag", forceRefresh: false, last: last(1), fetcherChanged: null, now });
-    expect(p).toMatchObject({ fetch: true, docsMaxAge: 0 });
+    for (const event of ["tag", "schedule", "dispatch"] as const) {
+      const p = planBuild({ event, forceRefresh: false, last: last(1), fetcherChanged: null, now });
+      expect(p).toMatchObject({ build: true, fetch: true, docsMaxAge: WARM_MAX_AGE });
+      expect(p.reason).toContain("cannot diff");
+    }
   });
 
   it("manual refresh forces a full refetch", () => {
