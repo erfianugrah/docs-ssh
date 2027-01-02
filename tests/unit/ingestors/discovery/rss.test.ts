@@ -1,5 +1,7 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, afterEach } from "vitest";
 import { extractRssLinks } from "../../../../src/ingestors/discovery/rss.js";
+import { discover } from "../../../../src/ingestors/discovery/index.js";
+import { DocSource } from "../../../../src/domain/DocSource.js";
 
 describe("rss extractRssLinks", () => {
   it("returns absolute item links and ignores the channel link", () => {
@@ -34,6 +36,36 @@ describe("rss extractRssLinks", () => {
     expect(extractRssLinks(xml, "https://vercel.com/atom")).toEqual([
       "https://vercel.com/changelog/a",
       "https://vercel.com/blog/b",
+    ]);
+  });
+});
+
+describe("rss discover", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("reads each of several space-separated feeds (varnish section feeds)", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => {
+        const section = new URL(url).pathname.split("/")[1];
+        return new Response(`<item><link>/${section}/page/</link></item><item><link>/shared/</link></item>`);
+      }),
+    );
+    const source = new DocSource({
+      name: "x",
+      type: "http",
+      format: "html",
+      url: "https://ex.org/",
+      discovery: "rss",
+      discoveryUrl: "https://ex.org/a/index.xml https://ex.org/b/index.xml",
+    });
+
+    expect(await discover(source)).toEqual([
+      "https://ex.org/a/page/",
+      "https://ex.org/shared/",
+      "https://ex.org/b/page/",
     ]);
   });
 });

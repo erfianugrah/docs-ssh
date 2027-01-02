@@ -81,6 +81,12 @@ export const SOURCE_FLOORS: Readonly<Record<string, number>> = {
   "raspberrypi-documentation": 18, // 25
   "pico-sdk-src": 300, // 402
   "hpm-sdk": 3, // 4
+  // ~80% of the counts after docs-ssh#78 (2027-01-02).
+  servarr: 100, // 127
+  graphql: 150, // 187
+  gluetun: 66, // 83
+  varnish: 90, // 113
+  "aws-elb": 15, // 19
   "hpm-hal-src": 100, // 142
   "ncs-radio": 35, // 47
   "nrfxlib-mpsl": 35, // 49

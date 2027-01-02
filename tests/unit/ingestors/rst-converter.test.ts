@@ -263,3 +263,15 @@ describe.skipIf(!hasDocutils)("rst-converter", () => {
     expect(idx).toContain("grid-table");
   });
 });
+describe("rst files with a UTF-8 BOM (hpm_sdk)", () => {
+  it.skipIf(!hasDocutils)("still reads a leading label as a label", async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rst-bom-"));
+    try {
+      fs.writeFileSync(path.join(dir, "board.rst"), "\uFEFF.. _board:\n\nBoard\n=====\n\nText.\n");
+      const [page] = await convertRstTree(dir);
+      expect(page.content.startsWith("# Board")).toBe(true);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});

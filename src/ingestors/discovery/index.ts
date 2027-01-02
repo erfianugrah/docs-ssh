@@ -42,8 +42,14 @@ export async function discover(source: DocSource): Promise<string[]> {
       return discoverFromLlmsIndex(discoveryUrl, source.urlPattern);
     case "llms-txt":
       return discoverFromLlmsTxt(discoveryUrl);
-    case "rss":
-      return discoverFromRss(discoveryUrl);
+    case "rss": {
+      // Space-separated feeds, one per site section (varnish).
+      const found = new Set<string>();
+      for (const feed of discoveryUrl.split(/\s+/).filter(Boolean)) {
+        for (const u of await discoverFromRss(feed)) found.add(u);
+      }
+      return [...found];
+    }
     case "dokuwiki":
       return discoverFromDokuWiki(discoveryUrl, baseUrl, source.urlExclude);
     case "mslearn":

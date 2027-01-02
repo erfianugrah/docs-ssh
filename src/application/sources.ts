@@ -973,18 +973,20 @@ export const SOURCES: readonly DocSource[] = [
 
   // ─── Varnish ───────────────────────────────────────────────────
 
-  // Sitemap scrape of www.varnish.org (the Varnish Cache project site).
-  // The upstream docs are Sphinx RST in varnishcache/varnish-cache (no
-  // RST support), so the rendered Hugo site is the ingestion path.
-  // Scoped to the doc sections: tutorials, users-guide, reference,
-  // install-guide - excludes release notes and security advisories.
+  // Scrape of www.varnish.org (the Varnish Cache project site). The
+  // tutorials exist only there, so the rendered Hugo site is the ingestion
+  // path. Pages come from the section feeds: by 2027-01 the sitemap listed
+  // the reference under /docs/_index/ and left the users guide out.
+  // Release notes and security advisories are out of scope.
   new DocSource({
     name: "varnish",
     type: "http",
     url: "https://www.varnish.org/",
     format: "html",
-    discovery: "sitemap",
-    discoveryUrl: "https://www.varnish.org/sitemap.xml",
+    discovery: "rss",
+    discoveryUrl:
+      "https://www.varnish.org/docs/tutorials/index.xml https://www.varnish.org/docs/users-guide/index.xml " +
+      "https://www.varnish.org/docs/reference/index.xml https://www.varnish.org/docs/install-guide/index.xml",
     urlPattern: "www\\.varnish\\.org/docs/(tutorials|users-guide|reference|install-guide)/",
     urlExclude: "/tags/",
   }),
@@ -3044,14 +3046,14 @@ export const SOURCES: readonly DocSource[] = [
     rootPath: "spec",
   }),
 
-  // Website docs — learn guides, FAQ, graphql-js reference (MDX)
+  // Website docs - learn guides, FAQ, graphql-js reference, blog (MDX)
   new DocSource({
     name: "graphql",
     type: "git",
     url: "https://github.com/graphql/graphql.github.io",
     format: "mdx",
-    paths: ["src/pages"],
-    rootPath: "src/pages",
+    paths: ["src/content"],
+    rootPath: "src/content",
   }),
 
   // ─── Multigres ──────────────────────────────────────────────────
@@ -4507,15 +4509,16 @@ export const SOURCES: readonly DocSource[] = [
 
   // ─── Servarr (*arr stack) ──────────────────────────────────────
 
-  // Servarr Wiki — unified MkDocs source for Sonarr, Radarr, Lidarr,
-  // Readarr, Prowlarr + the shared 'servarr' platform docs. The wiki dropped
-  // its whisparr/ tree upstream (check-sources "paths gone", 2026-12-18).
+  // Servarr Wiki - Sonarr, Radarr, Lidarr, Prowlarr + the shared 'servarr'
+  // platform docs. The wiki keeps them under en/ (2027-01) and no longer has
+  // Readarr or Whisparr pages.
   new DocSource({
     name: "servarr",
     type: "git",
     url: "https://github.com/Servarr/Wiki",
     format: "markdown",
-    paths: ["servarr", "sonarr", "radarr", "lidarr", "readarr", "prowlarr"],
+    paths: ["en"],
+    rootPath: "en",
   }),
 
   // ─── TRaSH-Guides ──────────────────────────────────────────────

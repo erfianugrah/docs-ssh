@@ -60,7 +60,9 @@ export async function convertRstTree(rstDir: string): Promise<ConvertedFile[]> {
   const payload: [string, string][] = [];
   for (const absPath of rstFiles) {
     const relPath = path.relative(rstDir, absPath);
-    const content = fs.readFileSync(absPath, "utf-8");
+    // A BOM makes docutils read a leading `.. _label:` as text, which demotes
+    // the page title.
+    const content = fs.readFileSync(absPath, "utf-8").replace(/^\uFEFF/, "");
     payload.push([relPath, content]);
   }
 

@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { GitIngestor } from "../../../src/ingestors/GitIngestor.js";
 import { DocSource } from "../../../src/domain/DocSource.js";
 import * as fs from "node:fs/promises";
@@ -311,4 +311,116 @@ describe("GitIngestor", () => {
 
     await fs.rm(tmpDir, { recursive: true });
   }, 30_000);
+
+  // ─── a kept clone whose upstream moved (docs-ssh#90) ───────────
+
+  describe("cached clone", () => {
+    const git = (cwd: string, args: string) =>
+      execSync(`git -c user.name=Test -c user.email=test -c commit.gpgsign=false ${args}`, {
+        cwd,
+        stdio: "pipe",
+      });
+
+    let tmp: string;
+    let workDir: string;
+
+    beforeEach(async () => {
+      tmp = await fs.mkdtemp(path.join(os.tmpdir(), "docs-ssh-moved-"));
+      workDir = path.join(tmp, "work");
+      await fs.mkdir(workDir);
+    });
+
+    afterEach(async () => {
+      await fs.rm(tmp, { recursive: true, force: true });
+    });
+
+    /** Bare repo `name` with one page; returns its path and the seeding clone. */
+    async function upstream(name: string, page: string) {
+      const bare = path.join(tmp, `${name}.git`);
+      const seed = path.join(tmp, `${name}-seed`);
+      await fs.mkdir(bare);
+      git(bare, "init --bare --initial-branch=main");
+      git(tmp, `clone ${bare} ${seed}`);
+      await fs.mkdir(path.join(seed, "docs"));
+      await fs.writeFile(path.join(seed, "docs", page), "# Page");
+      git(seed, "add .");
+      git(seed, "commit -m init");
+      git(seed, "push origin main");
+      return { bare, seed };
+    }
+
+    // file:// so that --depth applies, as against a real forge.
+    const source = (bare: string) =>
+      new DocSource({
+        name: "moved",
+        type: "git",
+        format: "markdown",
+        url: `file://${bare}`,
+        paths: ["docs"],
+        rootPath: "docs",
+      });
+
+    // A file only the original clone holds: gone means it was replaced.
+    const marker = () => path.join(workDir, "moved", ".git", "test-marker");
+
+    it("clones anew when the source url changed", async () => {
+      const a = await upstream("a", "old.md");
+      const b = await upstream("b", "new.md");
+      await fastIngestor.ingest(source(a.bare), workDir);
+
+      const set = await fastIngestor.ingest(source(b.bare), workDir);
+
+      expect(set.hasFile("new.md")).toBe(true);
+      expect(set.hasFile("old.md")).toBe(false);
+      expect(await fs.readdir(workDir)).toEqual(["moved"]);
+    }, 30_000);
+
+    it("clones anew when upstream renamed its default branch", async () => {
+      const a = await upstream("a", "old.md");
+      await fastIngestor.ingest(source(a.bare), workDir);
+      await fs.writeFile(path.join(a.seed, "docs", "new.md"), "# New");
+      git(a.seed, "add .");
+      git(a.seed, "commit -m more");
+      git(a.seed, "push origin main:latest");
+      git(a.bare, "symbolic-ref HEAD refs/heads/latest");
+      git(a.seed, "push origin --delete main");
+
+      const set = await fastIngestor.ingest(source(a.bare), workDir);
+
+      expect(set.hasFile("new.md")).toBe(true);
+      // The next run pulls the new clone as usual.
+      await fs.writeFile(marker(), "");
+      await fastIngestor.ingest(source(a.bare), workDir);
+      await expect(fs.access(marker())).resolves.toBeUndefined();
+    }, 30_000);
+
+    it("keeps the clone when the upstream cannot be reached", async () => {
+      const a = await upstream("a", "old.md");
+      await fastIngestor.ingest(source(a.bare), workDir);
+      await fs.writeFile(marker(), "");
+      await fs.rename(a.bare, `${a.bare}.away`);
+
+      await expect(fastIngestor.ingest(source(a.bare), workDir)).rejects.toThrow();
+      await expect(fs.access(marker())).resolves.toBeUndefined();
+
+      await fs.rename(`${a.bare}.away`, a.bare);
+      const set = await fastIngestor.ingest(source(a.bare), workDir);
+      expect(set.hasFile("old.md")).toBe(true);
+      await expect(fs.access(marker())).resolves.toBeUndefined();
+    }, 30_000);
+
+    it("keeps the old clone usable when the new clone fails", async () => {
+      const a = await upstream("a", "old.md");
+      await fastIngestor.ingest(source(a.bare), workDir);
+      await fs.writeFile(marker(), "");
+
+      const gone = source(path.join(tmp, "nowhere.git"));
+      await expect(fastIngestor.ingest(gone, workDir)).rejects.toThrow();
+
+      await expect(fs.access(marker())).resolves.toBeUndefined();
+      expect(await fs.readdir(workDir)).toEqual(["moved"]);
+      const set = await fastIngestor.ingest(source(a.bare), workDir);
+      expect(set.hasFile("old.md")).toBe(true);
+    }, 30_000);
+  });
 });

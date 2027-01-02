@@ -92,84 +92,7 @@ export class GitIngestor implements DocIngestor {
     };
     checkAbort();
 
-    // Decide clone vs pull: the dir must both exist AND be a real git
-    // repo (contains a .git directory). A partial clone killed mid-way
-    // leaves a non-repo dir on disk; treat that as "needs clone" and
-    // wipe before retrying.
-    const cloneDirExists = await exists(cloneDir);
-    const isRealRepo = cloneDirExists && (await exists(path.join(cloneDir, ".git")));
-
-    if (!isRealRepo) {
-      if (cloneDirExists) {
-        // Leftover from a killed/partial clone. Remove before retrying
-        // so git doesn't error with "destination path already exists
-        // and is not an empty directory".
-        await fs.rm(cloneDir, { recursive: true, force: true });
-      }
-      const sparseArgs =
-        source.paths.length > 0
-          ? ["--depth", "1", "--no-checkout", "--filter=blob:none"]
-          : ["--depth", "1"];
-      await retryWithBackoff(
-        async () => {
-          // Inside the retry loop too: if the previous attempt crashed
-          // after creating the dir, clean it before the next try.
-          await fs.rm(cloneDir, { recursive: true, force: true }).catch(() => {});
-          return execFileAsync("git", ["clone", ...sparseArgs, source.url, cloneDir], {
-            timeout: GIT_CLONE_TIMEOUT,
-          });
-        },
-        {
-          ...this.retryOpts,
-          onRetry: (_a, err, delay) => {
-            const msg = err instanceof Error ? err.message.split("\n")[0] : String(err);
-            console.warn(`  [retry] git clone ${source.url} → ${msg}, waiting ${Math.round(delay)}ms…`);
-          },
-        },
-      );
-    } else {
-      // Pull latest
-      await retryWithBackoff(
-        () =>
-          execFileAsync("git", ["pull", "--rebase"], {
-            cwd: cloneDir,
-            timeout: GIT_CLONE_TIMEOUT,
-          }),
-        {
-          ...this.retryOpts,
-          onRetry: (_a, err, delay) => {
-            const msg = err instanceof Error ? err.message.split("\n")[0] : String(err);
-            console.warn(`  [retry] git pull ${source.name} → ${msg}, waiting ${Math.round(delay)}ms…`);
-          },
-        },
-      );
-    }
-
-    // (Re-)apply sparse-checkout every run — idempotent when paths match
-    // the stored config, and picks up changes to source.paths otherwise.
-    if (source.paths.length > 0) {
-      await execFileAsync("git", ["sparse-checkout", "init", "--cone"], {
-        cwd: cloneDir,
-        timeout: GIT_FAST_TIMEOUT,
-      });
-      // --skip-checks: a `paths` entry may be a single file (SVD sources).
-      // Cone mode then treats it as a directory, which still materialises
-      // the file (cone mode checks out every file directly inside each
-      // ancestor dir); collectSvd reads only the listed path. Without the
-      // flag git refuses a file path once the index holds it ("is not a directory"),
-      // i.e. on every run after the first (`clone --no-checkout` leaves
-      // the index empty, so the first run passes): build.yml 255/258.
-      await execFileAsync("git", ["sparse-checkout", "set", "--skip-checks", ...source.paths], {
-        cwd: cloneDir,
-        timeout: GIT_FAST_TIMEOUT,
-      });
-      // git checkout fetches blob content for the sparse paths over the
-      // network — use the longer clone timeout, not the fast one.
-      await execFileAsync("git", ["checkout"], {
-        cwd: cloneDir,
-        timeout: GIT_CLONE_TIMEOUT,
-      });
-    }
+    await this.syncClone(source, cloneDir);
 
     // Get current HEAD SHA for versioning.
     // Use full 40-char SHA (not --short) so freshness checks in
@@ -278,6 +201,82 @@ export class GitIngestor implements DocIngestor {
     }
 
     return new DocSet(source, files, new Date(), version);
+  }
+
+  // ─── Clone and update ────────────────────────────────────
+
+  /** Bring `cloneDir` up to date with `source.url` and check out its paths. */
+  private async syncClone(source: DocSource, cloneDir: string): Promise<void> {
+    // The dir must both exist AND be a real git repo: a clone killed
+    // mid-way leaves a non-repo dir, which clone() wipes.
+    if (!(await exists(path.join(cloneDir, ".git")))) {
+      await this.clone(source, cloneDir);
+    } else if ((await originUrlOf(cloneDir)) !== source.url) {
+      console.log(`  [${source.name}] source url changed, cloning anew`);
+      await this.replaceClone(source, cloneDir);
+    } else {
+      try {
+        await retryWithBackoff(
+          () =>
+            execFileAsync("git", ["pull", "--rebase"], {
+              cwd: cloneDir,
+              timeout: GIT_CLONE_TIMEOUT,
+            }),
+          {
+            ...this.retryOpts,
+            onRetry: (_a, err, delay) => {
+              const msg = err instanceof Error ? err.message.split("\n")[0] : String(err);
+              console.warn(`  [retry] git pull ${source.name} → ${msg}, waiting ${Math.round(delay)}ms...`);
+            },
+          },
+        );
+      } catch (err) {
+        if (!(await upstreamBranchGone(cloneDir))) throw err;
+        console.log(`  [${source.name}] branch gone upstream, cloning anew`);
+        await this.replaceClone(source, cloneDir);
+      }
+    }
+    await checkoutPaths(source, cloneDir);
+  }
+
+  private async clone(source: DocSource, dir: string): Promise<void> {
+    const sparseArgs =
+      source.paths.length > 0
+        ? ["--depth", "1", "--no-checkout", "--filter=blob:none"]
+        : ["--depth", "1"];
+    await retryWithBackoff(
+      async () => {
+        // Also between attempts: git refuses a non-empty destination.
+        await fs.rm(dir, { recursive: true, force: true }).catch(() => {});
+        return execFileAsync("git", ["clone", ...sparseArgs, source.url, dir], {
+          timeout: GIT_CLONE_TIMEOUT,
+        });
+      },
+      {
+        ...this.retryOpts,
+        onRetry: (_a, err, delay) => {
+          const msg = err instanceof Error ? err.message.split("\n")[0] : String(err);
+          console.warn(`  [retry] git clone ${source.url} → ${msg}, waiting ${Math.round(delay)}ms...`);
+        },
+      },
+    );
+  }
+
+  /** Clone beside the old one and swap only once the new clone is complete. */
+  private async replaceClone(source: DocSource, cloneDir: string): Promise<void> {
+    const fresh = `${cloneDir}.new`;
+    const old = `${cloneDir}.old`;
+    try {
+      await this.clone(source, fresh);
+      await checkoutPaths(source, fresh);
+    } catch (err) {
+      await fs.rm(fresh, { recursive: true, force: true });
+      throw err;
+    }
+    await fs.rm(old, { recursive: true, force: true });
+    await fs.rename(cloneDir, old);
+    await fs.rename(fresh, cloneDir);
+    await fs.rm(old, { recursive: true, force: true });
   }
 
   // ─── RST (reStructuredText) ingestion ────────────────────
@@ -487,6 +486,68 @@ export class GitIngestor implements DocIngestor {
       `  [${source.name}] converted ${files.size} files from ${files.size > 0 ? new Set([...files.keys()].map((k) => k.split("/")[0])).size : 0} services`,
     );
     return new DocSet(source, files, new Date(), version);
+  }
+}
+
+/**
+ * (Re-)applied every run: idempotent when `paths` match the stored config,
+ * and picks up changes to them otherwise.
+ */
+async function checkoutPaths(source: DocSource, cloneDir: string): Promise<void> {
+  if (source.paths.length === 0) return;
+  await execFileAsync("git", ["sparse-checkout", "init", "--cone"], {
+    cwd: cloneDir,
+    timeout: GIT_FAST_TIMEOUT,
+  });
+  // --skip-checks: a `paths` entry may be a single file (SVD sources).
+  // Cone mode then treats it as a directory, which still materialises
+  // the file (cone mode checks out every file directly inside each
+  // ancestor dir); collectSvd reads only the listed path. Without the
+  // flag git refuses a file path once the index holds it ("is not a directory"),
+  // i.e. on every run after the first (`clone --no-checkout` leaves
+  // the index empty, so the first run passes): build.yml 255/258.
+  await execFileAsync("git", ["sparse-checkout", "set", "--skip-checks", ...source.paths], {
+    cwd: cloneDir,
+    timeout: GIT_FAST_TIMEOUT,
+  });
+  // git checkout fetches blob content for the sparse paths over the
+  // network - use the longer clone timeout, not the fast one.
+  await execFileAsync("git", ["checkout"], {
+    cwd: cloneDir,
+    timeout: GIT_CLONE_TIMEOUT,
+  });
+}
+
+/** The URL as it was cloned (not rewritten by `url.insteadOf`). */
+async function originUrlOf(cloneDir: string): Promise<string | undefined> {
+  try {
+    const out = await execFileAsync("git", ["config", "--get", "remote.origin.url"], {
+      cwd: cloneDir,
+      timeout: GIT_FAST_TIMEOUT,
+    });
+    return out.stdout.trim();
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * True only when the remote answers and lacks the checked-out branch
+ * (`ls-remote --exit-code` exits 2). An unreachable remote exits 128.
+ */
+async function upstreamBranchGone(cloneDir: string): Promise<boolean> {
+  try {
+    const head = await execFileAsync("git", ["rev-parse", "--abbrev-ref", "HEAD"], {
+      cwd: cloneDir,
+      timeout: GIT_FAST_TIMEOUT,
+    });
+    await execFileAsync("git", ["ls-remote", "--exit-code", "origin", `refs/heads/${head.stdout.trim()}`], {
+      cwd: cloneDir,
+      timeout: GIT_CLONE_TIMEOUT,
+    });
+    return false;
+  } catch (err) {
+    return (err as { code?: unknown }).code === 2;
   }
 }
 
